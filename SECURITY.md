@@ -1,10 +1,10 @@
-# Security Policy
+# PlanRelay security policy
 
 ## Supported versions
 
-Plannotator is actively developed. Security fixes are provided for the latest
-released version. Older releases are not supported; users should update before
-reporting a problem that may already be fixed.
+PlanRelay is maintained independently of Plannotator. Security fixes target
+the latest release. If you use a source checkout, include the commit SHA in
+your report.
 
 | Version | Supported |
 | --- | --- |
@@ -13,17 +13,32 @@ reporting a problem that may already be fixed.
 
 ## Reporting a vulnerability
 
-Do not open a public issue for a suspected vulnerability. Use GitHub's
-[private vulnerability reporting form](https://github.com/backnotprop/plannotator/security/advisories/new)
-so the report and any follow-up remain confidential while the issue is assessed.
+For issues affecting this repository, use
+[PlanRelay's private reporting form](https://github.com/ineedfoundmyway/planrelay/security/advisories/new).
+If the form is unavailable, ask the maintainer for a private contact channel
+without disclosing the issue. Keep vulnerability details out of public issues,
+pull requests, and discussions.
 
-Include, when available:
+Please include the following information when available.
 
-- the affected version and component;
-- steps or a minimal example that reproduces the issue;
-- the security impact and required preconditions;
-- any known workarounds or suggested remediation.
+- The version or commit, operating system, and affected component, such as
+  the PlanRelay review companion or the inherited Plannotator suite.
+- Steps or a minimal example using synthetic data.
+- The security impact and any conditions needed to trigger the issue.
+- Known workarounds or a suggested fix.
 
-Please avoid public disclosure until a fix or coordinated disclosure plan is
-available. Maintainers will use the private advisory to confirm the report,
-coordinate remediation, and credit the reporter when requested.
+Remove credentials, session tokens, private plans, and review data from
+examples and logs. Please coordinate public disclosure with the maintainer
+so users have time to apply a fix.
+
+## Security advisory credits
+
+When publishing a [GitHub security advisory](https://github.com/ineedfoundmyway/planrelay/security/advisories)
+for a confirmed vulnerability, we offer credit for each person's contribution.
+Examples include **Finder**, **Reporter**, **Remediation developer**,
+**Remediation reviewer**, and **Remediation verifier**.
+
+Share your preferred GitHub username in the private discussion if you want
+credit, or let us know if you prefer to remain anonymous. GitHub sends an
+invitation to accept or decline credit. Accepted credits appear in the
+published advisory.
