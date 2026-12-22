@@ -18,13 +18,15 @@ type Listener = () => void;
 /** Deep-merge source into target, recursing into plain objects. */
 function deepMerge(target: Record<string, unknown>, source: Record<string, unknown>): void {
   for (const key of Object.keys(source)) {
-    if (
-      typeof target[key] === 'object' && target[key] !== null && !Array.isArray(target[key]) &&
-      typeof source[key] === 'object' && source[key] !== null && !Array.isArray(source[key])
-    ) {
-      deepMerge(target[key] as Record<string, unknown>, source[key] as Record<string, unknown>);
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    const value = source[key];
+    if (isPlainObject(value)) {
+      const previous = Object.prototype.hasOwnProperty.call(target, key) ? target[key] : undefined;
+      const child = isPlainObject(previous) ? previous : {};
+      deepMerge(child, value);
+      target[key] = child;
     } else {
-      target[key] = source[key];
+      target[key] = value;
     }
   }
 }
@@ -40,7 +42,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  */
 function deletePaths(target: Record<string, unknown>, shape: Record<string, unknown>): void {
   for (const key of Object.keys(shape)) {
-    if (!(key in target)) continue;
+    if (!Object.prototype.hasOwnProperty.call(target, key)) continue;
     if (isPlainObject(target[key]) && isPlainObject(shape[key])) {
       const child = target[key] as Record<string, unknown>;
       deletePaths(child, shape[key] as Record<string, unknown>);

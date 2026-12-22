@@ -132,9 +132,15 @@ export function createOpenCodeMessageId(timestamp = Date.now()): string {
 	for (let index = 0; index < 6; index++) {
 		time += Number((value >> BigInt(40 - 8 * index)) & 0xffn).toString(16).padStart(2, "0");
 	}
-	const bytes = crypto.getRandomValues(new Uint8Array(14));
+	// Reject the incomplete final bucket so each character is equally likely.
+	const limit = 256 - (256 % ID_CHARS.length);
 	let random = "";
-	for (const byte of bytes) random += ID_CHARS[byte % 62];
+	while (random.length < 14) {
+		const bytes = crypto.getRandomValues(new Uint8Array(14 - random.length));
+		for (const byte of bytes) {
+			if (byte < limit) random += ID_CHARS[byte % ID_CHARS.length];
+		}
+	}
 	return `msg_${time}${random}`;
 }
 

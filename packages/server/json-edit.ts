@@ -306,6 +306,20 @@ function commaAfter(t: string, i: number): number {
   return at;
 }
 
+// JSON names are data, including names inherited from Object.prototype.
+function defineMember(parent: Record<string, unknown>, key: string, value: unknown): void {
+  Object.defineProperty(parent, key, { value, enumerable: true, writable: true, configurable: true });
+}
+
+function editParent(root: Record<string, unknown>, path: readonly string[]): Record<string, unknown> {
+  let parent = root;
+  for (const name of path) {
+    if (!Object.prototype.hasOwnProperty.call(parent, name)) defineMember(parent, name, {});
+    parent = parent[name] as Record<string, unknown>;
+  }
+  return parent;
+}
+
 /** `(text with path + key = value)` when `key` is absent at `path`; unchanged when present (any value). */
 export function addJsonMember(text: string, path: readonly string[], key: string, value: unknown, options: JsonEditOptions = {}): JsonEdit {
   const comments = options.comments === true;
@@ -340,12 +354,7 @@ export function addJsonMember(text: string, path: readonly string[], key: string
   }
   // The edit must be exactly the one member: anything else is refused.
   const before = parseText(prep.body, comments) as Record<string, unknown>;
-  let parent: Record<string, unknown> = before;
-  for (const name of path) {
-    parent[name] ??= {};
-    parent = parent[name] as Record<string, unknown>;
-  }
-  parent[key] = value;
+  defineMember(editParent(before, path), key, value);
   let after: unknown;
   try {
     after = parseText(out, comments);
@@ -367,10 +376,9 @@ export function setJsonMember(text: string, path: readonly string[], key: string
   if ("error" in found) return { ok: false, reason: found.error };
   const member = found.chain[found.chain.length - 1]!.members.find((m) => m.key === key)!;
   const before = parseText(prep.body, comments) as Record<string, unknown>;
-  let parent = before;
-  for (const name of path) parent = parent[name] as Record<string, unknown>;
+  const parent = editParent(before, path);
   if (sameJson(parent[key], value)) return { ok: true, text, changed: false };
-  parent[key] = value;
+  defineMember(parent, key, value);
   const out = `${prep.body.slice(0, member.valueStart)}${JSON.stringify(value)}${prep.body.slice(member.valueEnd)}`;
   if (!sameJson(parseText(out, comments), before)) return { ok: false, reason: "the edit would change more than one entry" };
   return { ok: true, text: prep.bom + out, changed: true };
@@ -418,9 +426,8 @@ export function removeJsonMember(text: string, path: readonly string[], key: str
     return { ok: false, reason: scanFailure(error, comments) };
   }
   const before = parseText(prep.body, comments) as Record<string, unknown>;
-  let parent: Record<string, unknown> = before;
-  for (const name of path) parent = parent[name] as Record<string, unknown>;
-  delete parent[key];
+  const parent = editParent(before, path);
+  if (Object.prototype.hasOwnProperty.call(parent, key)) Reflect.deleteProperty(parent, key);
   let after: unknown;
   try {
     after = parseText(out, comments);
