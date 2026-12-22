@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { startReviewServer as startBunReviewServer } from './review';
 import { startReviewServer as startPiReviewServer } from '../../apps/pi-extension/server';
 import { getVcsContext } from './vcs';
+import { handleCodeNavHover, handleCodeNavResolve } from './code-nav';
 
 const originalDataDir = process.env.PLANNOTATOR_DATA_DIR;
 const originalPort = process.env.PLANNOTATOR_PORT;
@@ -106,6 +107,16 @@ afterEach(() => {
   if (originalPort === undefined) delete process.env.PLANNOTATOR_PORT;
   else process.env.PLANNOTATOR_PORT = originalPort;
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+test('unexpected request failures keep internal details out of navigation responses', async () => {
+  for (const handle of [handleCodeNavResolve, handleCodeNavHover]) {
+    const request = new Request('http://localhost/', { method: 'POST' });
+    request.json = async () => { throw new Error('internal request details'); };
+    const response = await handle(request, '.', []);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'Code navigation failed' });
+  }
 });
 
 describe('POST /api/code-nav/hover', () => {

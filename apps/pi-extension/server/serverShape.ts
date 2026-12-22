@@ -32,8 +32,8 @@ const piShapeCode: NonNullable<ShapeRouteDeps["code"]> = {
 		if (error) return { status: 400, body: { error } };
 		try {
 			return { status: 200, body: await resolveCodeNavHover(piCodeNavRuntime, body as CodeNavRequest, root, []) };
-		} catch (err) {
-			return { status: 500, body: { error: err instanceof Error ? err.message : "Code navigation failed" } };
+		} catch {
+			return { status: 500, body: { error: "Code navigation failed" } };
 		}
 	},
 };

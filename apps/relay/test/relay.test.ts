@@ -1259,7 +1259,7 @@ describe("overrides that do not name a loopback host, and a private key that can
     expect(await push(android)).toEqual(unreadable);
     expect(await push(android)).toEqual(unreadable);
     expect(readMailbox(relay, mailbox_id).devices.find((d) => d.id === android)!.fcm_token).toBe("fcm-ok-1");
-    expect(await push(iphone)).toMatchObject({ status: 502, body: { code: "apns_failed" } });
+    expect(await push(iphone)).toEqual({ status: 502, body: { code: "apns_failed", error: "APNs could not be reached." } });
     await push(iphone);
 
     for (const name of ["FCM_ORIGIN", "FCM_OAUTH_ORIGIN", "APNS_ORIGIN"]) {

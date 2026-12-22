@@ -81,9 +81,9 @@ export async function handleCodeNavResolve(
     );
 
     return Response.json(result);
-  } catch (err) {
+  } catch {
     return Response.json(
-      { error: err instanceof Error ? err.message : "Code navigation failed" },
+      { error: "Code navigation failed" },
       { status: 500 },
     );
   }
@@ -114,9 +114,9 @@ export async function handleCodeNavHover(
     );
 
     return Response.json(result);
-  } catch (err) {
+  } catch {
     return Response.json(
-      { error: err instanceof Error ? err.message : "Code navigation failed" },
+      { error: "Code navigation failed" },
       { status: 500 },
     );
   }
@@ -130,7 +130,7 @@ export async function codeNavHoverAnswer(body: unknown, cwd: string): Promise<{ 
   if (error) return { status: 400, body: { error } };
   try {
     return { status: 200, body: await resolveCodeNavHover(bunCodeNavRuntime, body as CodeNavRequest, cwd, []) };
-  } catch (err) {
-    return { status: 500, body: { error: err instanceof Error ? err.message : "Code navigation failed" } };
+  } catch {
+    return { status: 500, body: { error: "Code navigation failed" } };
   }
 }

@@ -104,8 +104,8 @@ async function exchange(account: FcmServiceAccount, oauthOrigin: string, signer:
       body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${grant}`,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-  } catch (error) {
-    throw new FcmAuthError(`Google's token endpoint could not be reached: ${error instanceof Error ? error.message : String(error)}`);
+  } catch {
+    throw new FcmAuthError("Google's token endpoint could not be reached.");
   }
   const text = await answer.text();
   let parsed: { access_token?: unknown; expires_in?: unknown; error?: unknown } = {};
@@ -115,7 +115,7 @@ async function exchange(account: FcmServiceAccount, oauthOrigin: string, signer:
     // Not JSON: refused below.
   }
   if (answer.status !== 200 || typeof parsed.access_token !== "string") {
-    throw new FcmAuthError(`Google's token endpoint answered ${answer.status}${typeof parsed.error === "string" ? ` ${parsed.error}` : ""}.`);
+    throw new FcmAuthError(`Google's token endpoint answered ${answer.status}${typeof parsed.error === "string" && /^[a-z_]{1,64}$/.test(parsed.error) ? ` ${parsed.error}` : ""}.`);
   }
   const lifetime = typeof parsed.expires_in === "number" && parsed.expires_in > 120 ? Math.min(TOKEN_LIFETIME_MS, (parsed.expires_in - 60) * 1000) : TOKEN_LIFETIME_MS;
   cached = { signer, token: parsed.access_token, until: now + lifetime };
