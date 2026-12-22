@@ -71,6 +71,16 @@ describe('ImageSrcResolver seam', () => {
     expect(result).not.toContain('cdn.example.com');
   });
 
+  test('resolver results must be displayable image URLs', () => {
+    setImageSrcResolver((value) => value);
+    for (const value of ['file:///private/document', 'data:text/plain,hello', 'unknown:resource']) {
+      expect(getImageSrc(value)).toBe('');
+    }
+    for (const value of ['blob:https://example.invalid/id', 'data:image/png;base64,AA==', '/media/img.png']) {
+      expect(getImageSrc(value)).toBe(value);
+    }
+  });
+
   test('default resolver passes through remote URLs unchanged', () => {
     // resetImageSrcResolver already called in afterEach; still on default after reset.
     const remote = 'https://upload.example.com/images/foo.png';

@@ -5,7 +5,7 @@ import { CodeSnippetPreview } from "./CodeSnippetPreview";
 import { useHoverPreview } from "../hooks/useHoverPreview";
 import { transformPlainText } from "../utils/inlineTransforms";
 import { hasLinkedDocExtension } from "../utils/markdownExtensions";
-import { getImageSrc } from "./ImageThumbnail";
+import { getImageSrc, safeImageSrc } from "./ImageThumbnail";
 import { InlineImageTagsContext, UNAVAILABLE_IMAGE_CLASS, useImageResolver } from "./ImageResolverContext";
 import { useCodePathValidation, type CodePathValidationContextValue } from "./CodePathValidationContext";
 import { BarePathContext, CodeSpan, isLocalLinkTarget, isNewTabClick, useLocalLinkResolver, type BarePathWrap } from "./LocalLinkContext";
@@ -467,7 +467,7 @@ const HostResolvedImage: React.FC<{
       )}
       <img
         key="image"
-        src={src}
+        src={safeImageSrc(src)}
         alt={failed ? '' : alt}
         width={width}
         height={height}
@@ -1001,7 +1001,7 @@ export const InlineMarkdown: React.FC<{
     // forge) and the ref branch below would take it: a word boundary and no
     // leading zero (issue numbers never start with 0, so #000000 stays a colour).
     match = remaining.match(
-      /^(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{4}|(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{3}))(?![0-9a-fA-F\w])/,
+      /^(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|(?=[0-9]{0,3}[a-fA-F])[0-9a-fA-F]{4}|(?=[0-9]{0,3}[a-fA-F])[0-9a-fA-F]{3}))(?!\w)/,
     );
     if (match && digitHexIssueRefs && refLinks && /^#[1-9]\d*$/.test(match[1]) && !/\w/.test(previousChar)) {
       match = null;
@@ -1207,7 +1207,7 @@ export const InlineMarkdown: React.FC<{
         ) : (
           <img
             key={key++}
-            src={imgSrc}
+            src={safeImageSrc(imgSrc)}
             alt={alt}
             data-image-src={src}
             className="max-w-full rounded my-2 cursor-zoom-in"

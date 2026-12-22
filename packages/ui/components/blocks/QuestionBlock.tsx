@@ -15,7 +15,7 @@ import { InlineMarkdown } from '../InlineMarkdown';
 import { QuestionContext } from './QuestionContext';
 import { HostTitle } from '../HostTitle';
 import { UNAVAILABLE_IMAGE_CLASS, useImageResolver } from '../ImageResolverContext';
-import { getImageSrc } from '../ImageThumbnail';
+import { getImageSrc, safeImageSrc } from '../ImageThumbnail';
 import {
   questionChoiceWords,
   questionPictureShape,
@@ -947,7 +947,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                 data-question-shows-open=""
               >
                 <img
-                  src={showsSrc}
+                  src={safeImageSrc(showsSrc)}
                   alt=""
                   draggable={false}
                   className="h-6 w-8 shrink-0 rounded-[4px] object-cover"
@@ -1470,7 +1470,7 @@ export const QuestionPictureTiles: React.FC<QuestionPictureTilesProps> = ({
                   })()}
                   {shown ? (
                     <img
-                      src={shown}
+                      src={safeImageSrc(shown)}
                       alt={decorative ? '' : alt}
                       draggable={false}
                       loading="lazy"

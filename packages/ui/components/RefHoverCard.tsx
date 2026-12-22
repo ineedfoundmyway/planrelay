@@ -310,7 +310,12 @@ function SafeMarkdown({ markdown }: { markdown: string }) {
       e.stopPropagation();
       if (e.type === 'mousedown') return;
       const href = a.getAttribute('data-ref-card-href') ?? linkHref(a) ?? '';
-      setConfirm(/^https?:\/\//i.test(href) ? href : null);
+      try {
+        const url = new URL(href);
+        setConfirm((url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : null);
+      } catch {
+        setConfirm(null);
+      }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter') ask(e);
