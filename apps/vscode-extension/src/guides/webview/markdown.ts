@@ -77,21 +77,23 @@ export function renderMarkdown(text: string): DocumentFragment {
   if (!purify().isSupported) return textOnly(text);
   hookOnce();
   const html = marked.parse(text, { async: false }) as string;
-  const fragment = purify().sanitize(html, { ...PURIFY_CONFIG, RETURN_DOM_FRAGMENT: true }) as DocumentFragment;
+  const fragment = purify().sanitize(html, { ...PURIFY_CONFIG, RETURN_DOM_FRAGMENT: true });
+  if (fragment === null) return textOnly(text);
   for (const quote of Array.from(fragment.querySelectorAll("blockquote"))) markAlert(quote);
   return fragment;
 }
 
 /** Inline markdown (a file summary) to a sanitized fragment without the wrapping paragraph. */
 export function renderInlineMarkdown(text: string): DocumentFragment {
-  if (!purify().isSupported) {
-    const fragment = document.createDocumentFragment();
-    fragment.appendChild(document.createTextNode(text));
-    return fragment;
+  if (purify().isSupported) {
+    hookOnce();
+    const html = marked.parseInline(text, { async: false }) as string;
+    const fragment = purify().sanitize(html, { ...PURIFY_CONFIG, RETURN_DOM_FRAGMENT: true });
+    if (fragment !== null) return fragment;
   }
-  hookOnce();
-  const html = marked.parseInline(text, { async: false }) as string;
-  return purify().sanitize(html, { ...PURIFY_CONFIG, RETURN_DOM_FRAGMENT: true }) as DocumentFragment;
+  const fragment = document.createDocumentFragment();
+  fragment.appendChild(document.createTextNode(text));
+  return fragment;
 }
 
 /** `> [!IMPORTANT]` blockquotes become callouts (GitHub alert syntax, as in the web app). */
