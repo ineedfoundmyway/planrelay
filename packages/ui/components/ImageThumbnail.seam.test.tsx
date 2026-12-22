@@ -81,6 +81,12 @@ describe('ImageSrcResolver seam', () => {
     }
   });
 
+  test('image URLs keep query delimiters and existing escapes while encoding markup', () => {
+    setImageSrcResolver((value) => value);
+    const url = '/a%20b/<image>.png?size=1&label="ok"';
+    expect(getImageSrc(url)).toBe('/a%20b/%3Cimage%3E.png?size=1&label=%22ok%22');
+  });
+
   test('default resolver passes through remote URLs unchanged', () => {
     // resetImageSrcResolver already called in afterEach; still on default after reset.
     const remote = 'https://upload.example.com/images/foo.png';

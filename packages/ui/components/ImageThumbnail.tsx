@@ -36,15 +36,15 @@ export const resetImageSrcResolver = (): void => {
  * Parse before checking the protocol so browser whitespace normalization agrees. */
 export function safeImageSrc(value: string): string {
   if (!value) return '';
-  if (/^\/[^/\\]/.test(value)) return value;
   try {
-    const url = new URL(value, 'https://localhost/');
-    if (url.protocol === 'https:' || url.protocol === 'http:' || url.protocol === 'blob:') return value;
-    if (url.protocol === 'data:' && /^data:image\/[a-z0-9.+-]+[;,]/i.test(value)) return value;
+    const { protocol } = new URL(value, 'https://localhost/');
+    const imageData = protocol === 'data:' && /^data:image\/[a-z0-9.+-]+[;,]/i.test(value);
+    if (!imageData && protocol !== 'https:' && protocol !== 'http:' && protocol !== 'blob:') return '';
   } catch {
-    // An invalid URL has no usable image.
+    return '';
   }
-  return '';
+  // URL-encode markup delimiters without double-encoding paths or changing query separators.
+  return value.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/"/g, '%22').replace(/'/g, '%27');
 }
 
 /**

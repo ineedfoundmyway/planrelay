@@ -428,8 +428,8 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   const pictureSrc = (src: string): string | null => {
     const resolved = resolveImage ? resolveImage(src) : null;
     if (resolved?.kind === 'unavailable') return null;
-    if (resolved?.kind === 'src') return resolved.src;
-    return /^(https?:\/\/|data:|blob:)/i.test(src) ? src : getImageSrc(src, imageBaseDir);
+    if (resolved?.kind === 'src') return safeImageSrc(resolved.src) || null;
+    return (/^(https?:\/\/|data:|blob:)/i.test(src) ? safeImageSrc(src) : getImageSrc(src, imageBaseDir)) || null;
   };
   // The host's reason a picture is not shown (its resolver's `unavailable`
   // title), drawn on the placeholder exactly as an inline image's, so a host
@@ -947,7 +947,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                 data-question-shows-open=""
               >
                 <img
-                  src={safeImageSrc(showsSrc)}
+                  src={showsSrc}
                   alt=""
                   draggable={false}
                   className="h-6 w-8 shrink-0 rounded-[4px] object-cover"
@@ -1470,7 +1470,7 @@ export const QuestionPictureTiles: React.FC<QuestionPictureTilesProps> = ({
                   })()}
                   {shown ? (
                     <img
-                      src={safeImageSrc(shown)}
+                      src={shown}
                       alt={decorative ? '' : alt}
                       draggable={false}
                       loading="lazy"
