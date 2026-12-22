@@ -21,6 +21,7 @@
  * teammate or the forge is Waiting on others.
  */
 
+import { trimEndChars } from "./trim-chars";
 import { inboxPullIsOpen, inboxPullLongLived, inboxPullRefOfUrl, type InboxPull, type InboxPullHost, type InboxPullLink, type InboxPullReason, type InboxPullStack } from "./inbox-pulls";
 import type { InboxReviewVerdict } from "./inbox-review";
 
@@ -409,7 +410,7 @@ export function inboxReviewMove(review: InboxReviewThread | null, pulls: readonl
   return { move: "ready", reason: "approved" };
 }
 
-const bareUrl = (url: string) => url.replace(/[#?].*$/, "").replace(/\/+$/, "").toLowerCase();
+const bareUrl = (url: string) => trimEndChars(url.split(/[#?]/, 1)[0]!, "/").toLowerCase();
 
 /**
  * The review is of this PR: its source names the PR (`source.pr`), or, for

@@ -35,7 +35,7 @@ export function getPlanDir(customPath?: string | null): string {
  * Extract the first heading from markdown content.
  */
 function extractFirstHeading(markdown: string): string | null {
-  const match = markdown.match(/^#\s+(.+)$/m);
+  const match = markdown.match(/^#[ \t]+(\S.*)$/m);
   if (!match) return null;
   return match[1].trim();
 }

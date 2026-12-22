@@ -1,3 +1,4 @@
+import { trimEndChars } from "@plannotator/core/trim-chars";
 /**
  * Launch on native Windows: how its paths and commands differ, as pure
  * functions (the Windows launch plan, PR 2). Launch stays off on Windows
@@ -26,7 +27,7 @@ const DRIVE_PATH = /^([A-Za-z]):(?:[\\/]|$)/;
 /** A Windows path in Claude Code's rule form: `C:\Users\me` → `/c/Users/me`; another path with `/` separators. */
 export function claudeRulePathOf(folder: string): string {
   const drive = DRIVE_PATH.exec(folder);
-  const slashed = folder.replace(/\\/g, "/").replace(/\/+$/, "");
+  const slashed = trimEndChars(folder.replace(/\\/g, "/"), "/");
   if (!drive) return slashed;
   return `/${drive[1]!.toLowerCase()}${slashed.slice(2)}`;
 }

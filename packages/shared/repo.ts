@@ -1,3 +1,4 @@
+import { trimEndChars } from "@plannotator/core/trim-chars";
 export interface RepoInfo {
 	/** Display string (e.g., "backnotprop/plannotator" or "my-project") */
 	display: string;
@@ -65,7 +66,7 @@ export function parseRemoteHost(url: string): string | null {
  */
 export function getDirName(path: string): string | null {
 	if (!path) return null;
-	const trimmed = path.trim().replace(/\/+$/, "");
+	const trimmed = trimEndChars(path.trim(), "/");
 	const parts = trimmed.split("/");
 	return parts[parts.length - 1] || null;
 }

@@ -1,3 +1,4 @@
+import { trimEndChars } from "./trim-chars";
 /**
  * Clone from a git URL (approval "launch-create-clone", C1-C8): what a pasted text is, read the same way in the window
  * (which rows to offer) and on the machine that clones (which URL git is given). Pure: no network, no files.
@@ -79,7 +80,7 @@ export function parseInboxGitUrl(text: string): InboxGitUrl | null {
   } else if ((m = /^https:\/\/(?:[^@/]*@)?([^:/@?#]+)(?::(\d{1,5}))?(?:\/([^?#]*))?(?:[?#].*)?$/.exec(t))) {
     host = m[1]!;
     port = m[2] ?? null;
-    path = (m[3] ?? "").replace(/\/+$/, "");
+    path = trimEndChars((m[3] ?? ""), "/");
     transport = "https";
   } else if ((m = /^(?:www\.)?(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)\/(.+?)\/?$/i.exec(t))) {
     host = m[1]!;

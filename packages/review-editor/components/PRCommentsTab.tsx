@@ -727,6 +727,19 @@ function ThreadCard({ thread, isSelected, isCollapsed, onSelect, onToggleCollaps
   );
 }
 
+function commentSite(url: string): string | null {
+  try {
+    const { protocol, hostname } = new URL(url);
+    if (protocol !== 'https:' && protocol !== 'http:') return null;
+    if (hostname === 'bitbucket.org' || hostname.endsWith('.bitbucket.org')) return 'Bitbucket';
+    if (hostname.split('.').includes('gitlab')) return 'GitLab';
+    if (hostname === 'github.com' || hostname.endsWith('.github.com')) return 'GitHub';
+    return hostname;
+  } catch {
+    return null;
+  }
+}
+
 function PRCommentLinkActions({ url, body, commentId, author, onAnnotate }: {
   url?: string;
   body: string;
@@ -734,7 +747,8 @@ function PRCommentLinkActions({ url, body, commentId, author, onAnnotate }: {
   author?: string;
   onAnnotate?: AnnotateFn;
 }) {
-  if (!url && !body && !onAnnotate) return null;
+  const site = url && commentSite(url);
+  if (!site && !body && !onAnnotate) return null;
 
   return (
     <div className="mt-2 pt-2 border-t border-border/20 flex items-center justify-end gap-1 opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-100">
@@ -750,7 +764,7 @@ function PRCommentLinkActions({ url, body, commentId, author, onAnnotate }: {
           Annotate
         </button>
       )}
-      {url && (
+      {url && site && (
         <a
           href={url}
           target="_blank"
@@ -761,7 +775,7 @@ function PRCommentLinkActions({ url, body, commentId, author, onAnnotate }: {
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
           </svg>
-          {url.includes('gitlab') ? 'View on GitLab' : url.includes('bitbucket.org') ? 'View on Bitbucket' : 'View on GitHub'}
+          View on {site}
         </a>
       )}
       <CopyButton text={body} variant="inline" label="Copy" />

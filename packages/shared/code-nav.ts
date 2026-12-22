@@ -1,3 +1,4 @@
+import { parseDiffGitHeader } from "@plannotator/core/diff-paths";
 /**
  * Search-based code navigation — shared types and pure logic.
  *
@@ -538,11 +539,10 @@ export function rankLocations(
 export function extractChangedFiles(patch: string | null): string[] {
   if (!patch) return [];
   const set = new Set<string>();
-  const re = /^diff --git a\/(.+?) b\/(.+)$/gm;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(patch)) !== null) {
-    set.add(m[1]);
-    set.add(m[2]);
+  for (const line of patch.matchAll(/^diff --git a\/.+/gm)) {
+    const { oldPath, newPath } = parseDiffGitHeader(line[0]);
+    if (oldPath) set.add(oldPath);
+    if (newPath) set.add(newPath);
   }
   return [...set];
 }

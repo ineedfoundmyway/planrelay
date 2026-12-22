@@ -417,7 +417,7 @@ function freshTag(tag: string, attributeText: string): string {
 
 function isComment(text: string): boolean {
   const comment = text.trim();
-  return comment.startsWith('<!--') && comment.indexOf('-->') === comment.length - 3;
+  return comment.startsWith('<!--') && comment.endsWith('-->') && comment.indexOf('-->') === comment.length - 3;
 }
 
 /**

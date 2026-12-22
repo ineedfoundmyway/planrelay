@@ -9,6 +9,7 @@
  * Used by both the CLI (`plannotator annotate`) and the `/api/doc` endpoint.
  */
 
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { homedir } from "os";
 import { isAbsolute, join, resolve, win32 } from "path";
 import { existsSync, readdirSync, type Dirent } from "fs";
@@ -90,7 +91,7 @@ function normalizeSeparators(input: string): string {
 }
 
 function stripTrailingSlashes(input: string): string {
-	return input.replace(/\/+$/, "");
+	return trimEndChars(input, "/");
 }
 
 export function expandHomePath(input: string, home = homedir()): string {

@@ -199,7 +199,7 @@ async function removeDeadTemps(path: string): Promise<void> {
   const base = basename(path);
   const names = await readdir(dirname(path)).catch(() => [] as string[]);
   for (const n of names) {
-    const m = new RegExp(`^${base.replace(/[.]/g, '\\.')}(?:\\.break)?\\.tmp-(\\d+)-[0-9a-f]+$`).exec(n);
+    const m = new RegExp(`^${base.replace(/[.*+?^$()|[\]{}\\]/g, '\\$&')}(?:\\.break)?\\.tmp-(\\d+)-[0-9a-f]+$`).exec(n);
     if (m && !alive(Number(m[1]))) await unlink(join(dirname(path), n)).catch(() => {});
   }
 }

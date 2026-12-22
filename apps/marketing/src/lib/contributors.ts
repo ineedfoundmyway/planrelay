@@ -89,7 +89,7 @@ export async function getContributors(): Promise<Contributors> {
 
       // Resolve co-author emails — these are code authors too
       for (const email of coAuthorEmails) {
-        if (email.includes('noreply.github.com')) {
+        if (email.endsWith('@users.noreply.github.com') || email.endsWith('@noreply.github.com')) {
           const login = NOREPLY_ID_RE.exec(email)?.[2] ?? NOREPLY_LOGIN_RE.exec(email)?.[1];
           if (login && !authors.has(login)) {
             const user = await fetchJSON(`https://api.github.com/users/${login}`, headers);

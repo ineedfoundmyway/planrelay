@@ -1,3 +1,4 @@
+import { trimEndChars } from "@plannotator/core/trim-chars";
 /**
  * Browser-safe PR/MR types and pure helpers.
  *
@@ -555,7 +556,7 @@ export function getDisplayRepo(m: PRRef | PRMetadata): string {
 export function prBlobPermalink(m: PRMetadata, path: string, lineStart: number, lineEnd: number): string {
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
   const sha = encodeURIComponent(m.headSha);
-  const host = m.host.replace(/\/+$/, "");
+  const host = trimEndChars(m.host, "/");
   const single = lineStart === lineEnd;
   if (m.platform === "github") {
     return `https://${host}/${m.owner}/${m.repo}/blob/${sha}/${encodedPath}#L${lineStart}${single ? "" : `-L${lineEnd}`}`;

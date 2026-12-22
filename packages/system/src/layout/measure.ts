@@ -103,7 +103,7 @@ function canvas(): Ctx | null {
 
 /** A width estimate from the font's size alone, for a page with no canvas (tests). */
 function estimate(t: string, font: string): number {
-  const m = /([\d.]+)px/.exec(font);
+  const m = /([\d.]{1,32})px/.exec(font);
   const size = m ? Number(m[1]) : 13;
   const per = font.includes(text.mono) ? 0.6 : /^(italic )?(5|6)00/.test(font) ? 0.56 : 0.52;
   return [...t].length * size * per;

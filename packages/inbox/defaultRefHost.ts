@@ -27,7 +27,7 @@ export function defaultRefHost(projects: readonly { repo_host?: string | null }[
   let best = 0;
   for (const count of counts.values()) best = Math.max(best, count);
   const tied = [...counts].filter(([, count]) => count === best).map(([host]) => host);
-  if (tied.length === 0 || tied.includes(GITHUB)) return GITHUB;
+  if (tied.length === 0 || counts.get(GITHUB) === best) return GITHUB;
   const winner = tied.sort()[0]!;
   return forgeRefLinks({ display: 'owner/repo', host: winner }) ? winner : GITHUB;
 }

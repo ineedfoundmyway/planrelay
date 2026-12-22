@@ -131,3 +131,9 @@ describe("readEmbedMessage", () => {
     }
   });
 });
+
+test("only comments followed by a complete leading doctype are replaced", () => {
+  const comments = "<!-- heading -->\n".repeat(200);
+  expect(buildEmbedDocument(comments + "<!doctype html><p>body</p>").endsWith("</script><p>body</p>")).toBe(true);
+  expect(buildEmbedDocument(comments + "<p>body</p>").endsWith(comments + "<p>body</p>")).toBe(true);
+});

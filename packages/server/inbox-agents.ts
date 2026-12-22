@@ -31,6 +31,7 @@
  * CLIs; the real agent CLIs are never run by a test.
  */
 
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { accessSync, constants as fsConstants, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { spawn as spawnChild } from "node:child_process";
@@ -449,7 +450,7 @@ export function claudeAppDir(e: AgentEnvironment): string {
 /** `~/.codex/config.toml` for display: the home folder as `~`. */
 export function displayPath(path: string | null, e: Pick<AgentEnvironment, "homeDir">): string | null {
   if (!path) return null;
-  const home = e.homeDir.replace(/[\\/]+$/, "");
+  const home = trimEndChars(e.homeDir, "/\\");
   if (path === home) return "~";
   if (path.startsWith(`${home}/`) || path.startsWith(`${home}\\`)) return `~${path.slice(home.length)}`;
   return path;

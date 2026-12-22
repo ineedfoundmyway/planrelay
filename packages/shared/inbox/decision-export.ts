@@ -226,9 +226,9 @@ export function decisionExportFileName(doc: Pick<DecisionExportV1, "thread" | "e
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
+      .replace(/^-|-$/g, "")
       .slice(0, 50)
-      .replace(/-+$/, "") || "thread";
+      .replace(/-$/, "") || "thread";
   return `decisions-${slug}-${decisionExportDates(doc.tz).ymd(doc.exported_at)}.${ext}`;
 }
 

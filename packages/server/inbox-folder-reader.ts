@@ -7,6 +7,7 @@
  * isn't responding", and the same drive answers that at once for a few seconds, so typing on starts no more children.
  * Folders in home are read in process, as always.
  */
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { homeFoldersSource } from "./inbox-home-folders-source.ts" with { type: "macro" };
 import type { FolderPlaces, HomeFolder, HomeFolderListing, HomeFolderRefusal } from "./inbox-home-folders";
 import { folderPlacesFor } from "./inbox-home-folders";
@@ -37,7 +38,7 @@ export function outsideHome(home: string, typed: string): boolean {
   } catch {
     // Home as given.
   }
-  return ![home, realHome].some((h) => text === h || text.startsWith(`${h.replace(/\/+$/, "")}/`));
+  return ![home, realHome].some((h) => text === h || text.startsWith(`${trimEndChars(h, "/")}/`));
 }
 
 /**

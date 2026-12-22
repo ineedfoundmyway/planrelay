@@ -28,6 +28,7 @@
     "./agent-jobs": "./agent-jobs.ts",
     "./agent-switch": "./agent-switch.ts",
     "./agent-terminal": "./agent-terminal.ts",
+    "./trim-chars": "./trim-chars.ts",
     "./browser-paths": "./browser-paths.ts",
     "./code-file": "./code-file.ts",
     "./compress": "./compress.ts",

@@ -7,6 +7,7 @@
  */
 
 import {
+	firstPlanTitle,
 	stripH1,
 	type IntegrationResult,
 	type NotionConfig,
@@ -32,7 +33,7 @@ export function isNotionAvailable(exposed: boolean): boolean {
 
 /** The page title: the plan's H1 as written, without a "Plan:" prefix (Notion caps text at 2000). */
 export function notionPageTitle(plan: string): string {
-	const h1 = plan.match(/^#\s+(?:Implementation\s+Plan:|Plan:)?\s*(.+)$/im)?.[1]?.trim();
+	const h1 = firstPlanTitle(plan);
 	return h1 ? h1.slice(0, 2000) : "Plan";
 }
 

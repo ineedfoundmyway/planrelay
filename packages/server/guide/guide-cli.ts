@@ -119,7 +119,7 @@ function takeFlag(args: string[], name: string): { present: boolean; rest: strin
  * (`30m`, `24h`, `7d`). Null when the text is not a positive duration.
  */
 export function parseGuideShareTtl(text: string): number | null {
-  const m = /^\s*(\d+)\s*([smhd]?)\s*$/i.exec(text);
+  const m = /^(\d+)\s*([smhd]?)$/i.exec(text.trim());
   if (!m) return null;
   const n = Number(m[1]);
   if (!Number.isSafeInteger(n) || n <= 0) return null;

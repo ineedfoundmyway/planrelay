@@ -54,7 +54,7 @@ function shouldStripPlanModeLine(line: string, options: StripPlanModeOptions): b
 function cleanupSystemEntry(entry: string): string {
   return entry
     .split("\n")
-    .map((line) => line.replace(/[ \t]+$/g, ""))
+    .map((line) => line.trimEnd())
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

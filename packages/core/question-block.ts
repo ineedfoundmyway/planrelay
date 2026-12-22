@@ -293,7 +293,7 @@ const CHOICE_RE = /^\s*(?:[-*+]|\d{1,3}[.)])\s+\[([ xX])\]\s+(.*)$/;
 const PLAIN_BULLET_RE = /^\s*[-*+]\s+(.*)$/;
 const RECOMMENDED_RE = /^\s*(?:[*_]{1,2})?(?:recommended|recommendation)(?:[*_]{1,2})?\s*:\s*(?:[*_]{1,2})?\s*(.*)$/i;
 const ARROW_RE = /^\s*(?:➡️|➡|->|=>|→)\s*(.*)$/;
-const LABEL_DESC_SEP_RE = /\s+(?:—|–|-)\s+/;
+const LABEL_DESC_SEP_RE = /(?<!\s)\s+(?:—|–|-)\s+/;
 // A `Context:` line (optionally in emphasis): context, never the continuation
 // of the choice, bullet or recommendation above it.
 const CONTEXT_LINE_RE = /^\s*(?:[*_]{1,2})?context(?:[*_]{1,2})?\s*:/i;
@@ -714,7 +714,7 @@ type ContractValue =
 // Option lines (`ParseQuestionBlockOptions.optionLines`): under a `- [ ]`
 // choice, `Pros:`, `Cons:` (aliases `Pro:`, `Con:`, `Trade-off:`) and
 // `Prototype:` (alias `Try:`), any case, emphasis around the label allowed.
-const OPTION_LINE_RE = /^[*_]{0,2}(pros?|cons?|trade-?offs?|prototype|try)[*_]{0,2}\s*:\s*[*_]{0,2}\s*(.*?)\s*$/i;
+const OPTION_LINE_RE = /^[*_]{0,2}(pros?|cons?|trade-?offs?|prototype|try)[*_]{0,2}\s*:(.*)$/i;
 const PROTOTYPE_LINK_RE = /^\[([^\]\n]*)\]\(\s*<?([^)\s>]+)>?\s*\)\.?$/;
 const PROTOTYPE_ANGLED_RE = /^<([^>\s]+)>\.?$/;
 
@@ -737,11 +737,12 @@ export const readOptionLine = (
   const m = line.trim().match(OPTION_LINE_RE);
   if (!m) return null;
   const name = m[1].toLowerCase();
+  const content = m[2].trimStart().replace(/^[*_]{1,2}/, '').trimStart();
   if (name === 'prototype' || name === 'try') {
-    const value = readPrototypeValue(m[2]);
+    const value = readPrototypeValue(content);
     return value ? { field: 'prototype', value } : null;
   }
-  const items = m[2]
+  const items = content
     .replace(/[*_]{1,2}$/, '')
     .split(';')
     .map((item) => item.trim())

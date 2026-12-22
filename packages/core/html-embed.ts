@@ -168,7 +168,19 @@ export const EMBED_BOOTSTRAP = `(function () {
 })();`;
 
 /** A doctype (after any comments) at the very start of the page: ours replaces it. */
-const LEADING_DOCTYPE = /^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i;
+function withoutLeadingDoctype(html: string): string {
+  let i = 0;
+  while (i < html.length) {
+    while (i < html.length && /\s/.test(html[i]!)) i++;
+    if (!html.startsWith("<!--", i)) break;
+    const end = html.indexOf("-->", i + 4);
+    if (end < 0) return html;
+    i = end + 3;
+  }
+  if (html.slice(i, i + 9).toLowerCase() !== "<!doctype") return html;
+  const end = html.indexOf(">", i + 9);
+  return end < 0 ? html : html.slice(end + 1);
+}
 
 /**
  * The document the Inbox serves for one fence: our head first (charset, the
@@ -178,7 +190,7 @@ const LEADING_DOCTYPE = /^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i;
  * bootstrap always runs before any of the page's own code.
  */
 export function buildEmbedDocument(html: string): string {
-  const page = html.replace(LEADING_DOCTYPE, "");
+  const page = withoutLeadingDoctype(html);
   return (
     '<!doctype html><html><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +

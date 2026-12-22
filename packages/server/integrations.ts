@@ -14,6 +14,7 @@ import {
 	type NotionConfig,
 	type IntegrationResult,
 	extractTitle,
+	firstPlanTitle,
 	generateFrontmatter,
 	generateFilename,
 	generateOctarineFrontmatter,
@@ -60,11 +61,9 @@ export async function extractTags(markdown: string): Promise<string[]> {
 	]);
 
 	// Extract from first H1 title
-	const h1Match = markdown.match(
-		/^#\s+(?:Implementation\s+Plan:|Plan:)?\s*(.+)$/im,
-	);
+	const h1Match = firstPlanTitle(markdown);
 	if (h1Match) {
-		const titleWords = h1Match[1]
+		const titleWords = h1Match
 			.toLowerCase()
 			.replace(/[^\w\s-]/g, " ")
 			.split(/\s+/)

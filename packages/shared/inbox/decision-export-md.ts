@@ -27,7 +27,10 @@ export function mdInline(text: string): string {
 
 /** A table cell: inline, with its pipes escaped. */
 export function mdCell(text: string): string {
-  return mdInline(text).replace(/\|/g, "\\|");
+  return mdInline(text).replace(/\\+|\|/g, (run, offset, line) => {
+    if (run === "|") return "\\|";
+    return line[offset + run.length] === "|" ? run + run : run;
+  });
 }
 
 /** A multi-line field: each line inline-escaped, a line that would start a block escaped at its start. */

@@ -58,7 +58,7 @@ export function renderMarkdownProse(
     }
 
     // Callout block: > [!IMPORTANT] / > [!NOTE] / > [!WARNING]
-    const calloutOpener = line.match(/^>\s*\[!(IMPORTANT|NOTE|WARNING)\]\s*(.*)$/i);
+    const calloutOpener = line.match(/^>\s*\[!(IMPORTANT|NOTE|WARNING)\](.*)$/i);
     if (calloutOpener) {
       // Type comes from the [!TAG] capture, NOT a whole-line scan — with
       // same-line message text, `> [!NOTE] this is important` would otherwise
@@ -68,7 +68,7 @@ export function renderMarkdownProse(
       // The opener's own remainder (single-line form: `> [!NOTE] message`) is
       // the mainline path — our guide prompt tells the model to emit this
       // form — so it must be captured here, not just subsequent `>` lines.
-      if (calloutOpener[2]) calloutLines.push(calloutOpener[2]);
+      if (calloutOpener[2].trimStart()) calloutLines.push(calloutOpener[2].trimStart());
       let j = i + 1;
       while (j < lines.length && lines[j].startsWith('>')) {
         calloutLines.push(lines[j].replace(/^>\s?/, ''));

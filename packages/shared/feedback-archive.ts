@@ -1,3 +1,4 @@
+import { parseDiffGitHeader } from "@plannotator/core/diff-paths";
 /**
  * Feedback Archive — durable local storage of every submitted review.
  *
@@ -589,9 +590,10 @@ export function parseFeedbackIndex(contents: string): FeedbackRecord[] {
 export function countChangedFiles(patch: string | null | undefined): number {
   if (!patch) return 0;
   const files = new Set<string>();
-  const re = /^diff --git a\/(.+?) b\/(.+)$/gm;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(patch)) !== null) files.add(match[2]);
+  for (const line of patch.matchAll(/^diff --git a\/.+/gm)) {
+    const { newPath } = parseDiffGitHeader(line[0]);
+    if (newPath) files.add(newPath);
+  }
   return files.size;
 }
 

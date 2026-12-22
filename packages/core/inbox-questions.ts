@@ -254,7 +254,7 @@ function wireContract(facts: InboxQuestionContract): InboxQuestionContract {
  * first`, `no, the key is missing` are all real stops. An empty value is not
  * a negative word (an empty `Stopped:` is a claim with no why, still a stop).
  */
-const NEGATIVE_WAIT_RE = /^(?:no|none|n\/a|na|nothing|false|nil|null|[-\u2013\u2014]+)[\s.,;:!?\-\u2013\u2014]*$/i;
+const NEGATIVE_WAIT_RE = /^(?:no|none|n\/a|na|nothing|false|nil|null|[-\u2013\u2014])[\s.,;:!?\-\u2013\u2014]*$/i;
 
 /** Whether a `Stopped:` value or `Holds up:` entry is only a negative word. */
 export function isNegativeWaitValue(value: string): boolean {
@@ -324,7 +324,7 @@ export function inboxQuestionState(
 // plain bullet above it: `Keep it pinned forever Context: an archived thread…`.
 // A build from before contract lines joined one (`Stakes:`, `Shows:`, `Why:`,
 // `Reversible:`) onto it the same way.
-const STORED_CONTEXT_SPLIT_RE = /\s+(?:[*_]{1,2})?(?:context|stakes|shows|why|reversible)(?:[*_]{1,2})?\s*:/gi;
+const STORED_CONTEXT_SPLIT_RE = /(?<!\s)\s+(?:[*_]{1,2})?(?:context|stakes|shows|why|reversible)(?:[*_]{1,2})?\s*:/gi;
 
 /** A label holding `![` with no complete `![alt](src)` after it: what an older parser stored when a dash in the alt text split the label. */
 const UNCLOSED_IMAGE_RE = /!\[(?![^\]\n]*\]\([^)\n]+\))/;

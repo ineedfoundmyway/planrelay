@@ -31,7 +31,7 @@ export const parseTableContent = (content: string): { headers: string[]; rows: s
       .replace(/^\|/, '')
       .replace(/\|$/, '')
       .split(/(?<!\\)\|/)
-      .map((cell) => cell.trim().replace(/\\\|/g, '|'));
+      .map((cell) => cell.trim().replace(/\\([\\|])/g, '$1'));
 
   const headers = parseRow(lines[0]);
   const rows: string[][] = [];
@@ -67,7 +67,7 @@ export const buildCsvFromRows = (headers: string[], rows: string[][]): string =>
 // parseTableContent unescapes `\|` → `|`, so cells may hold literal pipes.
 // Re-escape on the way out — otherwise the serialized table sprouts extra
 // columns wherever a cell had a pipe.
-const mdCellEscape = (value: string): string => stripAuthorColor(value).replace(/\|/g, '\\|');
+const mdCellEscape = (value: string): string => stripAuthorColor(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 
 export const buildMarkdownTable = (headers: string[], rows: string[][]): string => {
   const headerLine = `| ${headers.map(mdCellEscape).join(' | ')} |`;

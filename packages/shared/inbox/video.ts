@@ -1,3 +1,4 @@
+import { trimEndChars } from "@plannotator/core/trim-chars";
 /**
  * Plannotator Inbox: telling a film from its bytes, and reading an MP4/MOV's
  * length and frame size from its header without reading the film.
@@ -132,7 +133,7 @@ export function ebmlDocType(head: Uint8Array): string | null {
     const body = at + id.length + len.length;
     if (id.value === 0x4282) {
       if (len.value > 64 || body + len.value > head.length) return null;
-      return String.fromCharCode(...head.subarray(body, body + len.value)).replace(/\0+$/, "");
+      return trimEndChars(String.fromCharCode(...head.subarray(body, body + len.value)), "\0");
     }
     at = body + len.value;
   }

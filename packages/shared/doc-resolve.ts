@@ -223,7 +223,7 @@ export function readPlanFile(planFilePath: unknown, plan: string): PlanFile | nu
 // A link target and a requested path compare equal after this: no fragment or
 // query, percent-decoded, and `./` or `a/../` segments collapsed.
 function normalizeLinkTarget(target: string): string {
-	let path = target.trim().replace(/[?#].*$/, "");
+	let path = target.trim().split(/[?#]/, 1)[0]!;
 	try {
 		path = decodeURIComponent(path);
 	} catch {

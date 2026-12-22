@@ -109,16 +109,20 @@ tags: [${tagList}]
 ---`;
 }
 
+/** Read one heading line at a time. A blank heading must not consume the next paragraph. */
+export function firstPlanTitle(markdown: string): string | undefined {
+	const heading = /^#[ \t]+(\S.*)$/m.exec(markdown)?.[1]?.trim();
+	return heading?.replace(/^(?:Implementation[ \t]+)?Plan:[ \t]*/i, "") || heading;
+}
+
 /**
  * Extract title from markdown (first H1 heading)
  */
 export function extractTitle(markdown: string): string {
-	const h1Match = markdown.match(
-		/^#\s+(?:Implementation\s+Plan:|Plan:)?\s*(.+)$/im,
-	);
+	const h1Match = firstPlanTitle(markdown);
 	if (h1Match) {
 		// Clean up the title for use as filename
-		return h1Match[1]
+		return h1Match
 			.trim()
 			.replace(/[<>:"/\\|?*(){}\[\]#~`]/g, "") // Remove invalid/problematic filename chars
 			.replace(/\s+/g, " ") // Normalize whitespace

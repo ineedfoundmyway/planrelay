@@ -1,3 +1,4 @@
+import { trimEndChars } from "./trim-chars";
 /**
  * Project Utility — Pure Functions
  *
@@ -34,7 +35,7 @@ export function sanitizeTag(name: string): string | null {
 export function extractRepoName(gitRootPath: string): string | null {
   if (!gitRootPath || typeof gitRootPath !== "string") return null;
 
-  const trimmed = gitRootPath.trim().replace(/\/+$/, ""); // remove trailing slashes
+  const trimmed = trimEndChars(gitRootPath.trim(), "/"); // remove trailing slashes
   const parts = trimmed.split("/");
   const name = parts[parts.length - 1];
 
@@ -47,7 +48,7 @@ export function extractRepoName(gitRootPath: string): string | null {
 export function extractDirName(path: string): string | null {
   if (!path || typeof path !== "string") return null;
 
-  const trimmed = path.trim().replace(/\/+$/, "");
+  const trimmed = trimEndChars(path.trim(), "/");
   if (trimmed === "" || trimmed === "/") return null;
 
   const parts = trimmed.split("/");

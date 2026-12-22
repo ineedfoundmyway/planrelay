@@ -17,7 +17,7 @@ export interface ParsedCodePath {
 const LINE_SUFFIX_RE = /:(\d+)(?:-(\d+))?$/;
 
 export function parseCodePath(input: string): ParsedCodePath {
-	const clean = input.replace(/#.*$/, '');
+	const clean = input.split('#', 1)[0]!;
 	const m = clean.match(LINE_SUFFIX_RE);
 	if (!m) return { filePath: clean };
 	let line = Number.parseInt(m[1], 10);
@@ -27,7 +27,7 @@ export function parseCodePath(input: string): ParsedCodePath {
 }
 
 export function stripLineRef(input: string): string {
-	return input.replace(/#.*$/, '').replace(LINE_SUFFIX_RE, '');
+	return input.split('#', 1)[0]!.replace(LINE_SUFFIX_RE, '');
 }
 
 export function isCodeFilePath(input: string): boolean {

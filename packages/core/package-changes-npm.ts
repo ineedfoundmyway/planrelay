@@ -330,7 +330,7 @@ function unquoteYaml(s: string): string {
 
 /** `19.1.0(react@19.1.0)` → `19.1.0`; `link:../x` → null. */
 function pnpmVersion(v: string): string | null {
-  return registryVersion(unquoteYaml(v).replace(/\(.*$/, ""));
+  return registryVersion(unquoteYaml(v).split("(", 1)[0]!);
 }
 
 const PNPM_SECTIONS = new Set<string>(NPM_SECTIONS);
@@ -368,7 +368,7 @@ export function readPnpmLock(text: string): PackageLockIndex | string {
     const body = line.trim();
     if (indent === 0) {
       flush();
-      top = body.replace(/:.*$/, "");
+      top = body.split(":", 1)[0]!;
       importer = "";
       section = "";
       dep = "";
@@ -420,7 +420,8 @@ export function readPnpmLock(text: string): PackageLockIndex | string {
       continue;
     }
     if (indent === base + 4 && entry) {
-      const m = /^(specifier|version):\s*(.*)$/.exec(body);
+      const m = /^(specifier|version):(.*)$/.exec(body);
+      if (m) m[2] = m[2].trimStart();
       if (m?.[1] === "specifier") entry.spec = unquoteYaml(m[2]);
       else if (m?.[1] === "version") {
         entry.version = pnpmVersion(m[2]);

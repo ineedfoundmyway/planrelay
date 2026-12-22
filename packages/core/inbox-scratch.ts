@@ -18,9 +18,9 @@ export function inboxScratchSlug(name: string | null | undefined): string {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-|-$/g, "")
     .slice(0, SLUG_MAX)
-    .replace(/-+$/, "");
+    .replace(/-$/, "");
   return slug || "scratch";
 }
 

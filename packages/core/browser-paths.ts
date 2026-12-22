@@ -1,9 +1,10 @@
+import { trimEndChars } from "./trim-chars";
 export function normalizeBrowserPath(path: string): string {
 	const withForwardSlashes = path.replace(/\\/g, "/");
 	const prefix = withForwardSlashes.startsWith("//") ? "//" : "";
 	const collapsed = prefix + withForwardSlashes.slice(prefix.length).replace(/\/+/g, "/");
 	if (collapsed === "/" || /^[A-Za-z]:\/$/.test(collapsed)) return collapsed;
-	return collapsed.replace(/\/+$/, "");
+	return trimEndChars(collapsed, "/");
 }
 
 export function dirnameBrowserPath(path: string): string {

@@ -1,3 +1,4 @@
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { existsSync, readdirSync, realpathSync, statSync, type Dirent } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 
@@ -272,7 +273,7 @@ export function aggregateWorkspacePatch(repos: WorkspacePatchEntry[]): Workspace
   const trimmedPatches = selected
     .map((repo) => repo.rawPatch)
     .filter((patch) => patch.trim().length > 0)
-    .map((patch) => patch.replace(/\n+$/, ""));
+    .map((patch) => trimEndChars(patch, "\n"));
   return {
     rawPatch: trimmedPatches.join("\n\n"),
     gitRef: selected.map((repo) => repo.gitRef || repo.label).filter(Boolean).join(" | ") || "Workspace review",
