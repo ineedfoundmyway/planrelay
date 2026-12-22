@@ -20,6 +20,7 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import type { CreateBrake } from "./create-brake";
+import { ApnsLimitError } from "./apns-h2";
 import { sendPush, type ApnsEnvironment } from "./apns";
 import { FcmAuthError, parseServiceAccount, sendFcm } from "./fcm";
 import { HELD_COMMANDS_MAX, HELD_COMMAND_BYTES_MAX, heldMaxAgeMs, SIGNAL_LIMIT, SIGNAL_WINDOW_MS } from "./limits";
@@ -456,9 +457,9 @@ export class Mailbox extends DurableObject<Env> {
         envelope,
         origin: this.env.APNS_ORIGIN,
       });
-    } catch {
+    } catch (error) {
       console.log(`relay: push ${device.id} transport failed`);
-      return json({ error: "APNs could not be reached.", code: "apns_failed" }, 502);
+      return json({ error: error instanceof ApnsLimitError ? error.message : "APNs could not be reached.", code: "apns_failed" }, 502);
     }
     console.log(`relay: push ${device.id} ${result.status}`);
     if (result.status === 200) return json({ sent: true }, 202);

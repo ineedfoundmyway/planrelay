@@ -59,6 +59,13 @@ const PRIORITY = 0x20;
 const STREAM = 1;
 /** The default SETTINGS_MAX_FRAME_SIZE, which this client never raises. */
 const MAX_FRAME_SIZE = 16_384;
+
+/** Only these local protocol limits are safe to describe to the caller. */
+export class ApnsLimitError extends Error {
+  constructor(readonly part: "frame" | "headers" | "body") {
+    super(part === "frame" ? `HTTP/2 frame over ${MAX_FRAME_SIZE} bytes` : `HTTP/2 answer ${part} too large`);
+  }
+}
 /** The most of an answer's header block, or of its body, the client keeps. */
 const MAX_KEPT_BYTES = 8_192;
 
@@ -236,7 +243,7 @@ export async function h2Request(request: H2Request): Promise<H2Response> {
       while (filled - at >= 9) {
         const length = (buffer[at]! << 16) | (buffer[at + 1]! << 8) | buffer[at + 2]!;
         // The client never raises SETTINGS_MAX_FRAME_SIZE, so a longer frame is a protocol error (RFC 9113 4.2).
-        if (length > MAX_FRAME_SIZE) throw new Error(`HTTP/2 frame of ${length} bytes, over ${MAX_FRAME_SIZE}`);
+        if (length > MAX_FRAME_SIZE) throw new ApnsLimitError("frame");
         if (filled - at < 9 + length) break;
         const type = buffer[at + 3]!;
         const flags = buffer[at + 4]!;
@@ -257,7 +264,7 @@ export async function h2Request(request: H2Request): Promise<H2Response> {
         else if (type === HEADERS || type === CONTINUATION) {
           const part = type === HEADERS ? fragment(flags, payload) : payload;
           headerSize += part.length;
-          if (headerSize > MAX_KEPT_BYTES) throw new Error("HTTP/2 answer headers too large");
+          if (headerSize > MAX_KEPT_BYTES) throw new ApnsLimitError("headers");
           headerBytes.push(part);
           if (flags & END_HEADERS) {
             if (status === null) status = decodeStatus(concat(headerBytes));
@@ -269,7 +276,7 @@ export async function h2Request(request: H2Request): Promise<H2Response> {
           const part = fragment(flags & PADDED, payload);
           bodySize += part.length;
           // Apple's answers are a few dozen bytes of JSON: a longer one is not Apple.
-          if (bodySize > MAX_KEPT_BYTES) throw new Error("HTTP/2 answer body too large");
+          if (bodySize > MAX_KEPT_BYTES) throw new ApnsLimitError("body");
           body.push(part);
           if (flags & END_STREAM) return { status: status ?? 0, body: new TextDecoder().decode(concat(body)) };
         }
