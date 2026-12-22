@@ -142,9 +142,9 @@ export function parseDiffGitHeader(header: string): DiffPathPair {
     }
   }
 
-  const match = header.match(/^diff --git a\/(.+) b\/(.+)$/);
-  if (!match) return {};
-  return { oldPath: match[1], newPath: match[2] };
+  const divider = rest.lastIndexOf(" b/", rest.length - 4);
+  if (!rest.startsWith("a/") || divider <= 2 || /[\r\n]/.test(rest)) return {};
+  return { oldPath: rest.slice(2, divider), newPath: rest.slice(divider + 3) };
 }
 
 export function formatPatchPathToken(side: "a" | "b", filePath: string): string {

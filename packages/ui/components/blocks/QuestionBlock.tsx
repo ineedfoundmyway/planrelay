@@ -15,7 +15,7 @@ import { InlineMarkdown } from '../InlineMarkdown';
 import { QuestionContext } from './QuestionContext';
 import { HostTitle } from '../HostTitle';
 import { UNAVAILABLE_IMAGE_CLASS, useImageResolver } from '../ImageResolverContext';
-import { getImageSrc } from '../ImageThumbnail';
+import { getImageSrc, safeImageSrc } from '../ImageThumbnail';
 import {
   questionChoiceWords,
   questionPictureShape,
@@ -428,8 +428,8 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   const pictureSrc = (src: string): string | null => {
     const resolved = resolveImage ? resolveImage(src) : null;
     if (resolved?.kind === 'unavailable') return null;
-    if (resolved?.kind === 'src') return resolved.src;
-    return /^(https?:\/\/|data:|blob:)/i.test(src) ? src : getImageSrc(src, imageBaseDir);
+    if (resolved?.kind === 'src') return safeImageSrc(resolved.src) || null;
+    return (/^(https?:\/\/|data:|blob:)/i.test(src) ? safeImageSrc(src) : getImageSrc(src, imageBaseDir)) || null;
   };
   // The host's reason a picture is not shown (its resolver's `unavailable`
   // title), drawn on the placeholder exactly as an inline image's, so a host

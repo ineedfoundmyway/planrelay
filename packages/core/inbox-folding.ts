@@ -329,7 +329,7 @@ export function plainLabel(label: string): string {
   return (
     plain(label) ||
     plain(label.replace(new RegExp(String.raw`!\[([^\][]*)\]` + INLINE_DESTINATION, 'g'), '$1')) ||
-    [...label.matchAll(image)].map((m) => m[2]!.split(/[\\/]/).pop()!.replace(/[?#].*$/, '')).filter(Boolean).join(', ') ||
+    [...label.matchAll(image)].map((m) => m[2]!.split(/[\\/]/).pop()!.split(/[?#]/, 1)[0]!).filter(Boolean).join(', ') ||
     label.trim()
   );
 }

@@ -216,10 +216,17 @@ export function inboxPermissionSessionChoice(
   return null;
 }
 
+function mcpParts(name: string): { server: string; tool: string } | null {
+  if (!name.startsWith("mcp__") || /[\r\n]/.test(name)) return null;
+  const at = name.indexOf("__", 6);
+  if (at < 0 || at + 2 >= name.length) return null;
+  return { server: name.slice(5, at), tool: name.slice(at + 2) };
+}
+
 /** A tool's name as a noun in a sentence ("a file edit"); MCP tools by their own name. */
 function toolNoun(tool: string): string {
-  const mcp = /^mcp__(.+?)__(.+)$/.exec(tool);
-  if (mcp) return oneLine(`${mcp[2]} (${mcp[1]})`);
+  const mcp = mcpParts(tool);
+  if (mcp) return oneLine(`${mcp.tool} (${mcp.server})`);
   return { Edit: "file edit", MultiEdit: "file edit", Write: "file write", Read: "file read", WebFetch: "web page", WebSearch: "web search", NotebookEdit: "notebook edit" }[tool] ?? oneLine(tool);
 }
 
@@ -253,8 +260,8 @@ function asked(event: InboxPermissionEvent, agent: string, shownPath: (path: str
     case "WebSearch":
       return { prompt: `${agent} wants to search the web`, detail: line(text("query")) };
   }
-  const mcp = /^mcp__(.+?)__(.+)$/.exec(event.tool_name);
-  if (mcp) return { prompt: `${agent} wants to use ${code(oneLine(mcp[2]!))} from ${oneLine(mcp[1]!)}`, detail: json };
+  const mcp = mcpParts(event.tool_name);
+  if (mcp) return { prompt: `${agent} wants to use ${code(oneLine(mcp.tool))} from ${oneLine(mcp.server)}`, detail: json };
   return { prompt: `${agent} wants to use ${code(oneLine(event.tool_name))}`, detail: json };
 }
 
@@ -518,9 +525,12 @@ export interface InboxPermissionBody {
 
 /** Inline code back to its text (`code`). */
 function uncode(text: string): string | null {
-  const m = /^(`+)(.*)\1$/.exec(text);
-  if (!m) return null;
-  return m[1]!.length > 1 && m[2]!.startsWith(" ") && m[2]!.endsWith(" ") ? m[2]!.slice(1, -1) : m[2]!;
+  if (/[\r\n]/.test(text)) return null;
+  let ticks = 0;
+  while (ticks < Math.floor(text.length / 2) && text[ticks] === "`" && text[text.length - ticks - 1] === "`") ticks++;
+  if (!ticks) return null;
+  const inner = text.slice(ticks, -ticks);
+  return ticks > 1 && inner.startsWith(" ") && inner.endsWith(" ") ? inner.slice(1, -1) : inner;
 }
 
 /**

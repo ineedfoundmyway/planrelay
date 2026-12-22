@@ -28,6 +28,7 @@
  *     `/api/review-image` (caps, LFS pointer, sniffed type, headers, ETag).
  */
 
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { MAX_REVIEW_IMAGE_PREVIEW_BYTES, isReviewImagePath } from "./diff-paths";
 import {
   type DiffSide,
@@ -98,7 +99,7 @@ function normalizeLabel(label: string): string {
  * the source exactly as written.
  */
 export function normalizeImageSource(src: string): string {
-  return src.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "");
+  return trimEndChars(src.replace(/^[\t\n\f\r ]+/, ""), "\t\n\f\r ");
 }
 
 /** A fence opener: up to three spaces, then three or more backticks or tildes. */

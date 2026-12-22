@@ -35,6 +35,7 @@
  * the PowerShell wrapper's Invoke-WebRequest uses.
  */
 
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { X509Certificate } from "node:crypto";
 import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -229,7 +230,7 @@ export function nativeAsset(platform: NodeJS.Platform, arch: string): string | n
 
 /** Where release assets download from: PLANNOTATOR_RELEASE_DOWNLOAD_URL (`https:` or loopback `http:`), else GitHub. */
 export function releaseDownloadUrl(env: NodeJS.ProcessEnv = process.env): string {
-  const raw = env.PLANNOTATOR_RELEASE_DOWNLOAD_URL?.trim().replace(/\/+$/, "");
+  const raw = trimEndChars(env.PLANNOTATOR_RELEASE_DOWNLOAD_URL?.trim() ?? "", "/");
   return raw && isAllowedOverrideUrl(raw) ? raw : DEFAULT_RELEASE_DOWNLOAD_URL;
 }
 

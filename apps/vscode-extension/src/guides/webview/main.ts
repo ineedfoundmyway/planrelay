@@ -41,9 +41,10 @@ window.addEventListener("message", (event: MessageEvent<ToWebview>) => {
     state = msg.state;
     render();
   } else if (msg.type === "linkInfo") {
+    if (!Number.isSafeInteger(msg.reqId) || msg.reqId < 1) return;
     const pending = linkRequests.get(msg.reqId);
     linkRequests.delete(msg.reqId);
-    pending?.(msg.info);
+    if (typeof pending === "function") pending(msg.info);
   } else if (msg.type === "checkMermaid") {
     void checkMermaid(msg.source).then((r) => post({ type: "mermaidResult", reqId: msg.reqId, ok: r.ok, message: r.message, line: r.line, ...(r.unavailable && { unavailable: true }) }));
   }

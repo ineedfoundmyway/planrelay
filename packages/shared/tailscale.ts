@@ -15,6 +15,7 @@
  * (inbox-pairing-checks.ts) share one lookup, `tailscaleAppFallback`.
  */
 
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { childEnv } from "./child-env";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -43,7 +44,7 @@ export function parseTailscaleStatusDnsName(stdout: string): string | undefined 
   }
   const dnsName = (parsed as { Self?: { DNSName?: unknown } } | null)?.Self?.DNSName;
   if (typeof dnsName !== "string") return undefined;
-  const host = dnsName.trim().replace(/\.+$/, "");
+  const host = trimEndChars(dnsName.trim(), ".");
   return host !== "" && isValidUrlHost(host) ? host : undefined;
 }
 
@@ -415,7 +416,7 @@ export function serveTargetIsLoopbackPort(target: string, port: number): boolean
  */
 export function extractServeHttpsUrl(output: string, expectedPort: number): string | undefined {
   for (const match of output.matchAll(/https:\/\/[^\s|]+/g)) {
-    const candidate = match[0].replace(/\/+$/, "");
+    const candidate = trimEndChars(match[0], "/");
     try {
       const url = new URL(candidate);
       if (url.protocol !== "https:" || !url.hostname) continue;

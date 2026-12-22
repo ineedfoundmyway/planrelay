@@ -219,7 +219,7 @@ const asciidocTableToPipeMarkdown = (bodyLines: string[], meta: PendingMeta | nu
   const format = (cellsInRow: string[]): string => {
     const padded = [...cellsInRow];
     while (padded.length < columnCount) padded.push('');
-    return `| ${padded.map((c) => transpileInline(c, attrs).replace(/\|/g, '\\|')).join(' | ')} |`;
+    return `| ${padded.map((c) => transpileInline(c, attrs).replace(/\\/g, '\\\\').replace(/\|/g, '\\|')).join(' | ')} |`;
   };
   const header = hasHeader ? rows.shift()! : [];
   return [format(header), `|${' --- |'.repeat(columnCount)}`, ...rows.map(format)].join('\n');

@@ -14,6 +14,7 @@
  *  - weekly downloads: `GET <downloads>/downloads/point/last-week/<a,b,c>`
  *    (bulk for unscoped names; npm refuses scoped names in bulk).
  */
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import type { PackageMetadata } from "@plannotator/core/package-changes";
 
 export const NPM_REGISTRY = "https://registry.npmjs.org";
@@ -125,8 +126,8 @@ function readNpmrc(text: string, routing: PackageRouting): void {
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith("#") || line.startsWith(";")) continue;
-    const m = /^["']?(@[^:=\s"']+:)?registry["']?\s*=\s*(.*)$/.exec(line);
-    if (!m || isPublicRegistry(m[2])) continue;
+    const m = /^["']?(@[^:=\s"']+:)?registry["']?\s*=(.*)$/.exec(line);
+    if (!m || isPublicRegistry(m[2].trimStart())) continue;
     if (m[1]) routing.privateScopes.add(m[1].slice(0, -1));
     else routing.privateDefault = true;
   }
@@ -137,7 +138,7 @@ function readYarnrcClassic(text: string, routing: PackageRouting): void {
     const line = stripComment(raw).trim();
     if (!line) continue;
     const m = /^["']?(?:--)?(@[^:"'\s]+:)?registry["']?(?:\s*=\s*|\s+)(.+)$/.exec(line);
-    if (!m || isPublicRegistry(m[2])) continue;
+    if (!m || isPublicRegistry(m[2].trimStart())) continue;
     if (m[1]) routing.privateScopes.add(m[1].slice(0, -1));
     else routing.privateDefault = true;
   }
@@ -274,7 +275,7 @@ function baseUrl(value: string | undefined, fallback: string): string {
   try {
     const u = new URL(value);
     const loopback = u.hostname === "127.0.0.1" || u.hostname === "localhost" || u.hostname === "[::1]";
-    if (loopback && (u.protocol === "http:" || u.protocol === "https:")) return value.replace(/\/+$/, "");
+    if (loopback && (u.protocol === "http:" || u.protocol === "https:")) return trimEndChars(value, "/");
   } catch {}
   return fallback;
 }
@@ -338,7 +339,7 @@ function packument(fetchImpl: typeof fetch, registry: string, name: string): Pro
 }
 
 async function fetchPackument(fetchImpl: typeof fetch, registry: string, name: string, key: string): Promise<PackumentSummary | "not-found"> {
-  const data = await getJson(fetchImpl, `${registry}/${name.replace("/", "%2F")}`);
+  const data = await getJson(fetchImpl, `${registry}/${name.replaceAll("/", "%2F")}`);
   let value: PackumentSummary | "not-found" = "not-found";
   if (data !== "not-found" && data && typeof data === "object") {
     const d = data as Record<string, unknown>;

@@ -20,6 +20,7 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import type { CreateBrake } from "./create-brake";
+import { ApnsLimitError } from "./apns-h2";
 import { sendPush, type ApnsEnvironment } from "./apns";
 import { FcmAuthError, parseServiceAccount, sendFcm } from "./fcm";
 import { HELD_COMMANDS_MAX, HELD_COMMAND_BYTES_MAX, heldMaxAgeMs, SIGNAL_LIMIT, SIGNAL_WINDOW_MS } from "./limits";
@@ -458,7 +459,7 @@ export class Mailbox extends DurableObject<Env> {
       });
     } catch (error) {
       console.log(`relay: push ${device.id} transport failed`);
-      return json({ error: `APNs could not be reached: ${error instanceof Error ? error.message : String(error)}`, code: "apns_failed" }, 502);
+      return json({ error: error instanceof ApnsLimitError ? error.message : "APNs could not be reached.", code: "apns_failed" }, 502);
     }
     console.log(`relay: push ${device.id} ${result.status}`);
     if (result.status === 200) return json({ sent: true }, 202);
@@ -482,8 +483,7 @@ export class Mailbox extends DurableObject<Env> {
       result = await sendFcm({ account, token, collapseKey: collapseId, envelope, origin: this.env.FCM_ORIGIN, oauthOrigin: this.env.FCM_OAUTH_ORIGIN });
     } catch (error) {
       console.log(`relay: push ${device.id} fcm ${error instanceof FcmAuthError ? "token exchange" : "transport"} failed`);
-      const message = error instanceof Error ? error.message : String(error);
-      return json({ error: error instanceof FcmAuthError ? message : `FCM could not be reached: ${message}`, code: "fcm_failed" }, 502);
+      return json({ error: error instanceof FcmAuthError ? error.message : "FCM could not be reached.", code: "fcm_failed" }, 502);
     }
     console.log(`relay: push ${device.id} fcm ${result.status}`);
     if (result.status === 200) return json({ sent: true }, 202);

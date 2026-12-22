@@ -15,17 +15,36 @@ export interface CookieProxy {
   rewriteUrl: (originalUrl: string) => string;
 }
 
+/** Reject authority changes before any URL parser can normalize the request target. */
+export function isPanelPath(path: string | undefined): path is string {
+  return !!path && path.startsWith("/") && !path.startsWith("//") && !path.includes("\\") && !/[\x00-\x20\x7f]/.test(path);
+}
+
 export function createCookieProxy(
   options: CookieProxyOptions,
 ): Promise<CookieProxy> {
   return new Promise((resolve, reject) => {
     const events = new EventEmitter();
-    let upstream: string | null = null;
+    let upstream: URL | null = null;
     /** `http://127.0.0.1:<port>` once listening: the origin the panel's page has. */
     let proxyOrigin: string | null = null;
 
     const server = http.createServer((req, res) => {
-      const reqUrl = new globalThis.URL(req.url!, "http://localhost");
+      // Only the panel selects the upstream. Accept origin-form paths only.
+      const path = req.url;
+      if (!isPanelPath(path)) {
+        res.writeHead(400);
+        res.end("invalid request path");
+        return;
+      }
+      const reqUrl = new globalThis.URL(path, "http://localhost");
+      if (reqUrl.pathname.startsWith("/___ext/") && req.method === "POST" &&
+          ((req.headers.origin !== undefined && req.headers.origin !== proxyOrigin) ||
+           req.headers["sec-fetch-site"] === "cross-site")) {
+        res.writeHead(403);
+        res.end("forbidden");
+        return;
+      }
 
       // Special endpoint: save cookies
       if (reqUrl.pathname === "/___ext/cookies" && req.method === "POST") {
@@ -55,7 +74,7 @@ export function createCookieProxy(
         return;
       }
 
-      const targetUrl = new globalThis.URL(req.url!, upstream);
+      const targetUrl = upstream;
       const proxyHeaders: Record<string, string | string[] | undefined> = {
         ...req.headers,
         host: targetUrl.host,
@@ -68,7 +87,7 @@ export function createCookieProxy(
       // `Sec-Fetch-Site: same-origin`, which covers older extensions). Any
       // other Origin passes through untouched and stays foreign.
       if (proxyOrigin && req.headers.origin === proxyOrigin) {
-        proxyHeaders.origin = new globalThis.URL(upstream).origin;
+        proxyHeaders.origin = targetUrl.origin;
       }
 
       // Buffer request body so retries can replay it
@@ -81,8 +100,10 @@ export function createCookieProxy(
 
         function tryUpstreamRequest(attempt: number): void {
           const proxyReq = http.request(
-            targetUrl.toString(),
             {
+              hostname: targetUrl.hostname.replace(/^\[|\]$/g, ""),
+              port: targetUrl.port || 80,
+              path,
               method: req.method,
               headers: proxyHeaders,
               // Browsers resolve *.localhost themselves; Node's OS resolver may not.
@@ -149,7 +170,8 @@ export function createCookieProxy(
           events,
           rewriteUrl(originalUrl: string): string {
             const parsed = new globalThis.URL(originalUrl);
-            upstream = parsed.origin;
+            if (parsed.protocol !== "http:") throw new Error("Panel server must use HTTP");
+            upstream = new globalThis.URL(parsed.origin);
             return `http://127.0.0.1:${port}${parsed.pathname}${parsed.search}`;
           },
         });
@@ -178,12 +200,12 @@ function buildSetCookieHeaders(savedCookies: string): string[] {
   if (!savedCookies) return [];
   return savedCookies
     .split("; ")
-    .filter((c) => c.startsWith("plannotator-"))
+    .filter((c) => c.startsWith("plannotator-") && !/[^\x20-\x7e]/.test(c))
     .map((c) => `${c}; Path=/; Max-Age=31536000; SameSite=Lax`);
 }
 
 function parseCookieString(str: string): Record<string, string> {
-  const store: Record<string, string> = {};
+  const store: Record<string, string> = Object.create(null);
   if (!str) return store;
   for (const c of str.split("; ")) {
     const eq = c.indexOf("=");
@@ -376,7 +398,7 @@ export const KEY_BRIDGE_SOURCE = `function(win,doc,post){
 function injectScript(html: string, savedCookies: string): string {
   const initial = JSON.stringify(
     applyPanelCookieDefaults(parseCookieString(savedCookies)),
-  );
+  ).replaceAll("<", "\\u003c");
   const themeListener = buildThemeListenerScript();
 
   // Virtual cookie jar: overrides document.cookie so plannotator works even

@@ -32,12 +32,27 @@ export const resetImageSrcResolver = (): void => {
   imageSrcResolver = defaultImageSrcResolver;
 };
 
+/** Keep the image resolver's relative paths, web URLs, image data and object URLs.
+ * Parse before checking the protocol so browser whitespace normalization agrees. */
+export function safeImageSrc(value: string): string {
+  if (!value) return '';
+  try {
+    const { protocol } = new URL(value, 'https://localhost/');
+    const imageData = protocol === 'data:' && /^data:image\/[a-z0-9.+-]+[;,]/i.test(value);
+    if (!imageData && protocol !== 'https:' && protocol !== 'http:' && protocol !== 'blob:') return '';
+  } catch {
+    return '';
+  }
+  // URL-encode markup delimiters without double-encoding paths or changing query separators.
+  return value.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/"/g, '%22').replace(/'/g, '%27');
+}
+
 /**
  * Get the display URL for an image path or URL.
  * Delegates to the active resolver (default = Plannotator `/api/image`).
  */
 export const getImageSrc = (path: string, base?: string): string =>
-  imageSrcResolver(path, base);
+  safeImageSrc(imageSrcResolver(path, base));
 
 interface ImageThumbnailProps {
   path: string;

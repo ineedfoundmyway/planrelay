@@ -56,7 +56,7 @@ export function deriveAnnotateHistorySlug(resolvedFilePath: string): string {
     (resolvedFilePath.split(/[\\/]/).pop() || "document")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
+      .replace(/^-|-$/g, "")
       .slice(0, 60) || "document";
   return `annotate-${base}-${contentHash(resolvedFilePath).slice(0, 8)}`;
 }

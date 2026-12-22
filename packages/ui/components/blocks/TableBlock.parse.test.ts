@@ -6,7 +6,7 @@
  * cell), so every header sits over the wrong values.
  */
 import { describe, expect, test } from 'bun:test';
-import { parseTableContent } from './TableBlock';
+import { buildMarkdownTable, parseTableContent } from './TableBlock';
 import { parseMarkdownToBlocks } from '../../utils/parser';
 
 describe('parseTableContent', () => {
@@ -41,4 +41,10 @@ describe('parseTableContent', () => {
       ['beta', '2'],
     ]);
   });
+});
+
+test('a literal backslash before a pipe stays in its original cell after copying', () => {
+  const row = ['a\\|b', 'C:\\work\\file'];
+  const copied = buildMarkdownTable(['text', 'path'], [row]);
+  expect(parseTableContent(copied).rows).toEqual([row]);
 });

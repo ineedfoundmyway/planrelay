@@ -5,7 +5,7 @@ import { CodeSnippetPreview } from "./CodeSnippetPreview";
 import { useHoverPreview } from "../hooks/useHoverPreview";
 import { transformPlainText } from "../utils/inlineTransforms";
 import { hasLinkedDocExtension } from "../utils/markdownExtensions";
-import { getImageSrc } from "./ImageThumbnail";
+import { getImageSrc, safeImageSrc } from "./ImageThumbnail";
 import { InlineImageTagsContext, UNAVAILABLE_IMAGE_CLASS, useImageResolver } from "./ImageResolverContext";
 import { useCodePathValidation, type CodePathValidationContextValue } from "./CodePathValidationContext";
 import { BarePathContext, CodeSpan, isLocalLinkTarget, isNewTabClick, useLocalLinkResolver, type BarePathWrap } from "./LocalLinkContext";
@@ -1001,7 +1001,7 @@ export const InlineMarkdown: React.FC<{
     // forge) and the ref branch below would take it: a word boundary and no
     // leading zero (issue numbers never start with 0, so #000000 stays a colour).
     match = remaining.match(
-      /^(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{4}|(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{3}))(?![0-9a-fA-F\w])/,
+      /^(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|(?=[0-9]{0,3}[a-fA-F])[0-9a-fA-F]{4}|(?=[0-9]{0,3}[a-fA-F])[0-9a-fA-F]{3}))(?!\w)/,
     );
     if (match && digitHexIssueRefs && refLinks && /^#[1-9]\d*$/.test(match[1]) && !/\w/.test(previousChar)) {
       match = null;
@@ -1156,7 +1156,7 @@ export const InlineMarkdown: React.FC<{
     if (match) {
       const tag = imgTagAttributes(match[0]);
       const resolved = tag.src ? resolveImage!(tag.src) : null;
-      const shown = resolved?.kind === 'src' ? resolved.src : !resolved && /^https?:\/\//i.test(tag.src) ? tag.src : null;
+      const shown = resolved?.kind === 'src' ? safeImageSrc(resolved.src) : !resolved && /^https?:\/\//i.test(tag.src) ? safeImageSrc(tag.src) : null;
       if (shown) {
         parts.push(<HostResolvedImage key={key++} src={shown} alt={tag.alt} width={tag.width ?? (resolved?.kind === 'src' ? resolved.width : undefined)} height={tag.height} writtenSrc={tag.src} onImageClick={onImageClick} />);
       } else if (tag.src) {
@@ -1179,12 +1179,16 @@ export const InlineMarkdown: React.FC<{
       // A host's resolver (RenderedMarkdown `resolveImage`) decides first;
       // null from it, or no resolver, keeps the default resolution.
       const resolvedImage = resolveImage ? resolveImage(src) : null;
-      if (resolvedImage?.kind === 'unavailable') {
+      const imgSrc = resolvedImage?.kind === 'unavailable' ? ''
+        : resolvedImage?.kind === 'src' ? safeImageSrc(resolvedImage.src)
+        : /^(https?:\/\/|data:|blob:)/i.test(src) ? safeImageSrc(src)
+        : getImageSrc(src, imageBaseDir);
+      if (!imgSrc) {
         parts.push(
           <span
             key={key++}
             className={UNAVAILABLE_IMAGE_CLASS}
-            title={resolvedImage.title}
+            title={resolvedImage?.kind === 'unavailable' ? resolvedImage.title : undefined}
             data-image-unavailable=""
           >
             {alt || 'Image'}
@@ -1194,11 +1198,6 @@ export const InlineMarkdown: React.FC<{
         previousChar = match[0][match[0].length - 1] || previousChar;
         continue;
       }
-      const imgSrc = resolvedImage?.kind === 'src'
-        ? resolvedImage.src
-        : /^(https?:\/\/|data:|blob:)/i.test(src)
-          ? src
-          : getImageSrc(src, imageBaseDir);
       parts.push(
         resolveImage ? (
           // With a host resolver, an image that fails to load becomes the

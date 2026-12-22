@@ -33,6 +33,7 @@
  * blob's sha256.
  */
 
+import { trimEndChars } from "./trim-chars";
 import { diagramRenderKindForPath, isAnnotatableDocPath, isDotenvFileName } from "./annotatable";
 import { CODE_FILE_REGEX } from "./code-file";
 import { ulid } from "./inbox-types";
@@ -340,7 +341,7 @@ function isCodeName(name: string): boolean {
  */
 export function inboxAttachmentNameRefusal(path: string): string | null {
   // On NTFS `.env::$DATA`, `.env:x` and `.env .` all name the real `.env`.
-  const name = baseName(path).replace(/:.*$/s, "").replace(/[. ]+$/, "");
+  const name = trimEndChars(baseName(path).split(":", 1)[0]!, ". ");
   if (isDotenvFileName(name)) return ".env files are never attached (they hold secrets).";
   return null;
 }

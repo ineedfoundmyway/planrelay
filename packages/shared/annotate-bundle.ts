@@ -1,3 +1,4 @@
+import { trimEndChars } from "@plannotator/core/trim-chars";
 /**
  * Annotate bundles: several files opened as ONE annotate review, in the order
  * the agent (or the user) named them, with one decision for all of them.
@@ -33,7 +34,7 @@ function separatorFree(path: string): string {
 
 /** The file name of a path (either separator). */
 export function annotateBundleBaseName(path: string): string {
-	const normalized = separatorFree(path).replace(/\/+$/, "");
+	const normalized = trimEndChars(separatorFree(path), "/");
 	return normalized.slice(normalized.lastIndexOf("/") + 1) || normalized;
 }
 
@@ -66,7 +67,7 @@ export function annotateBundleRoot(paths: readonly string[]): string {
 /** A path relative to the bundle root, for labels ("docs/spec.md"). */
 export function annotateBundleRelativePath(path: string, root: string): string {
 	const normalized = separatorFree(path);
-	const base = separatorFree(root).replace(/\/+$/, "");
+	const base = trimEndChars(separatorFree(root), "/");
 	if (base === "") return normalized.replace(/^\/+/, "");
 	return normalized.startsWith(`${base}/`) ? normalized.slice(base.length + 1) : normalized;
 }

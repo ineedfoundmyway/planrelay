@@ -305,11 +305,25 @@ export function checkShapeScene(input: unknown, field = 'scene'): ShapeCheck<Sha
   };
 }
 
+/** Keep tags on either side of comments separate. Stop at an unterminated comment. */
+function visibleMarkup(html: string): string {
+  const parts: string[] = [];
+  let cursor = 0;
+  for (;;) {
+    const start = html.indexOf('<!--', cursor);
+    if (start < 0) return parts.concat(html.slice(cursor)).join(' ');
+    parts.push(html.slice(cursor, start));
+    const end = html.indexOf('-->', start + 4);
+    if (end < 0) return parts.join(' ');
+    cursor = end + 3;
+  }
+}
+
 /** The values of one attribute on a drawn view's tags (never in a comment or in text). No DOM. */
 function htmlAttr(html: string, attr: string): string[] {
   const out: string[] = [];
   const re = new RegExp(`<[A-Za-z][^>]*?\\s${attr}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'gi');
-  for (const m of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(re)) out.push((m[1] ?? m[2] ?? m[3] ?? '').trim());
+  for (const m of visibleMarkup(html).matchAll(re)) out.push((m[1] ?? m[2] ?? m[3] ?? '').trim());
   return out;
 }
 
@@ -322,7 +336,7 @@ export function shapeHtmlScenes(html: string): string[] {
 export function shapeHtmlSceneSlots(html: string): { id: string; tag: string }[] {
   const out: { id: string; tag: string }[] = [];
   const re = /<([A-Za-z][\w:-]*)\b[^>]*?\sdata-scene\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-  for (const m of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(re)) out.push({ id: (m[2] ?? m[3] ?? m[4] ?? '').trim(), tag: m[1]!.toLowerCase() });
+  for (const m of visibleMarkup(html).matchAll(re)) out.push({ id: (m[2] ?? m[3] ?? m[4] ?? '').trim(), tag: m[1]!.toLowerCase() });
   return out;
 }
 

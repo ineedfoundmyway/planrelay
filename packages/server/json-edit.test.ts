@@ -4,7 +4,7 @@
  * safely is refused.
  */
 import { describe, expect, test } from "bun:test";
-import { addJsonMember, removeJsonMember } from "./json-edit";
+import { addJsonMember, removeJsonMember, setJsonMember } from "./json-edit";
 
 const V = { command: "/p", args: ["inbox", "mcp"] };
 
@@ -86,4 +86,16 @@ describe("JSON with comments (Qwen Code's settings.json)", () => {
     expect(addJsonMember('{"a": 1 /* x', ["m"], "k", 1, C)).toEqual({ ok: false, reason: "it is not valid JSON" });
     expect(addJsonMember("{ // x\n}", ["m"], "k", 1)).toEqual({ ok: false, reason: "it is not plain JSON" });
   });
+});
+
+test("inherited member names round-trip as ordinary JSON data", () => {
+  const path = ["constructor", "prototype"];
+  const added = addJsonMember("{}", path, "__proto__", 1);
+  if (!added.ok) throw new Error(added.reason);
+  const updated = setJsonMember(added.text, path, "__proto__", 2);
+  if (!updated.ok) throw new Error(updated.reason);
+  expect(JSON.parse(updated.text).constructor.prototype["__proto__"]).toBe(2);
+  const removed = removeJsonMember(updated.text, path, "__proto__");
+  if (!removed.ok) throw new Error(removed.reason);
+  expect(JSON.parse(removed.text)).toEqual({ constructor: { prototype: {} } });
 });

@@ -1734,7 +1734,7 @@ export const formatDraftAnnotationsForAsk = (input: DraftAnnotationsForAsk): str
       const anchor = ann.diagramAnchor === undefined ? null : parseDiagramAnchor(ann.diagramAnchor);
       const region = imageRegionOf(ann);
       const target = region
-        ? `a region of the image ${quote(region.src)} [${safeInline(imageRegionLocationLines(region).replace('\n', '; '), 300)}]`
+        ? `a region of the image ${quote(region.src)} [${safeInline(imageRegionLocationLines(region).replaceAll('\n', '; '), 300)}]`
         : anchor ? `${subject} [${safeInline(diagramAnchorLocationLine(anchor), 300)}]` : subject;
       // A label's tip is its instruction to the agent: it takes the place a
       // comment's words take, on the draft's one line (#2626).

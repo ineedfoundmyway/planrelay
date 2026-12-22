@@ -37,6 +37,7 @@
  * Pure: no I/O, no clock unless passed in. Never throws on any input.
  */
 
+import { trimEndChars } from "./trim-chars";
 import { blockKeyHash8, findDirectiveBlocks, MAX_QUESTION_PROMPT_CHARS, normalizeQuestionText } from "./question-block";
 import { INBOX_REPLY_SENTENCE_LINE, isNegativeWaitValue } from "./inbox-questions";
 import { cutText } from "./text-cut";
@@ -116,7 +117,7 @@ export function parseInboxActionWhere(value: string): { where: string | null; wh
   }
   const found = /<?(https?:\/\/[^\s>]+)>?/i.exec(text);
   if (found) {
-    const url = httpUrl(found[1]!.replace(/[.,;:!?)]+$/, ""));
+    const url = httpUrl(trimEndChars(found[1]!, ".,;:!?)"));
     if (url) {
       const name = (text.slice(0, found.index) + text.slice(found.index + found[0].length))
         .replace(/^[\s:–—-]+|[\s:–—(-]+$/g, "")

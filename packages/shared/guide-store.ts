@@ -20,6 +20,7 @@
  * skip-and-log discipline); writes are atomic (tmp + rename).
  */
 
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import { join, resolve, basename } from "path";
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, renameSync, unlinkSync, existsSync } from "fs";
 import { createHash } from "crypto";
@@ -110,7 +111,7 @@ export interface SavedGuideReview {
 // ---------------------------------------------------------------------------
 
 function sanitizeKeySegment(segment: string): string {
-  const cleaned = segment.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^[.\-]+|[.\-]+$/g, "");
+  const cleaned = trimEndChars(segment.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^[.-]+/, ""), ".-");
   return cleaned || "x";
 }
 
@@ -201,9 +202,9 @@ export function makeGuideId(title: string, now: number = Date.now()): string {
   const slug = title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-|-$/g, "")
     .slice(0, 60)
-    .replace(/-+$/g, "");
+    .replace(/-$/, "");
   return `${now}-${slug || "guide"}`;
 }
 

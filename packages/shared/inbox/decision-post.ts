@@ -19,7 +19,7 @@
  */
 import { DECISION_EXPORT_OTHER_STATES, DECISION_EXPORT_STATE_TITLES, type DecisionExportItem, type DecisionExportState, type DecisionExportV1 } from "./decision-export";
 import { decisionExportDesignDates } from "./decision-export-html";
-import { DECISION_EXPORT_MARKER, mdInline } from "./decision-export-md";
+import { DECISION_EXPORT_MARKER, mdCell, mdInline } from "./decision-export-md";
 import type { PRMarkedDestination } from "../pr-marked";
 
 // ── The switch (the person's setting; the description by default) ──
@@ -158,7 +158,7 @@ function table(doc: DecisionExportV1, max = Infinity): string[] {
   // No Recommendation column (the owner, 2026-11-10: "Remove recommendation row"): whether the pick took the
   // recommendation is said inside each opened decision ("Took the recommendation.").
   const rows = ["| | Question | Answer |", "|---|---|---|"];
-  const cell = (text: string) => mdInline(text).replace(/\|/g, "\\|");
+  const cell = mdCell;
   const all = orderedOf(doc);
   for (const item of all.slice(0, max)) {
     if (item.state === "decided") rows.push(`| D${item.n} | ${cell(item.prompt)} | ${cell(clip(answerOf(item), 70))} |`);

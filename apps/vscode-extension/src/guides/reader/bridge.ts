@@ -42,15 +42,17 @@ window.addEventListener("message", (event: MessageEvent<ToReader>) => {
   const msg = event.data;
   if (!msg || typeof msg !== "object" || typeof (msg as { type?: unknown }).type !== "string") return;
   if (msg.type === "hover") {
+    if (!Number.isSafeInteger(msg.reqId) || msg.reqId < 1) return;
     const done = hoverWaiters.get(msg.reqId);
     hoverWaiters.delete(msg.reqId);
-    done?.(msg.answer);
+    if (typeof done === "function") done(msg.answer);
     return;
   }
   if (msg.type === "references") {
+    if (!Number.isSafeInteger(msg.reqId) || msg.reqId < 1) return;
     const done = refWaiters.get(msg.reqId);
     refWaiters.delete(msg.reqId);
-    done?.(msg.count);
+    if (typeof done === "function") done(msg.count);
     return;
   }
   for (const l of listeners) l(msg);

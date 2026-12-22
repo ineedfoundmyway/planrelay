@@ -32,7 +32,18 @@ export type { GuideOverview, GuideOverviewDiagram } from "@plannotator/core/guid
 const CLICK_LINE = /^\s*click\s+([A-Za-z0-9_\-.]+)\s+(?:href\s+)?(?:"([^"]*)"|'([^']*)')/;
 const ANY_CLICK_LINE = /^\s*click\s/i;
 /** Mermaid directives (`%%{init: …}%%`), which can carry config such as `securityLevel`. */
-const DIRECTIVE = /%%\{[\s\S]*?\}%%/g;
+function withoutDirectives(source: string): string {
+  const parts: string[] = [];
+  let cursor = 0;
+  for (;;) {
+    const start = source.indexOf("%%{", cursor);
+    if (start < 0) return parts.concat(source.slice(cursor)).join(" ");
+    parts.push(source.slice(cursor, start));
+    const end = source.indexOf("}%%", start + 3);
+    if (end < 0) return parts.join(" ");
+    cursor = end + 3;
+  }
+}
 
 /**
  * Mermaid `click` lines as a node id → guide link map, and the source without
@@ -45,7 +56,7 @@ const DIRECTIVE = /%%\{[\s\S]*?\}%%/g;
 export function splitMermaidClicks(source: string): { source: string; clicks: Map<string, string> } {
   const clicks = new Map<string, string>();
   const kept: string[] = [];
-  for (const line of source.replace(DIRECTIVE, "").split("\n")) {
+  for (const line of withoutDirectives(source).split("\n")) {
     const m = CLICK_LINE.exec(line);
     if (m) {
       const href = (m[2] ?? m[3] ?? "").trim();

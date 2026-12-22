@@ -3862,8 +3862,8 @@ export async function startReviewServer(options: {
 				const changedFiles = extractChangedFiles(currentPatch);
 				const result = await resolveCodeNav(piCodeNavRuntime, body, navCwd, changedFiles);
 				json(res, result);
-			} catch (err) {
-				json(res, { error: err instanceof Error ? err.message : "Code navigation failed" }, 500);
+			} catch {
+				json(res, { error: "Code navigation failed" }, 500);
 			}
 		} else if (url.pathname === "/api/code-nav/hover" && req.method === "POST") {
 			// Same guards as /resolve — the hover pipeline reads exactly what
@@ -3888,8 +3888,8 @@ export async function startReviewServer(options: {
 				const changedFiles = extractChangedFiles(currentPatch);
 				const result = await resolveCodeNavHover(piCodeNavRuntime, body, navCwd, changedFiles);
 				json(res, result);
-			} catch (err) {
-				json(res, { error: err instanceof Error ? err.message : "Code navigation failed" }, 500);
+			} catch {
+				json(res, { error: "Code navigation failed" }, 500);
 			}
 		} else if (url.pathname === "/api/code-nav/file" && req.method === "GET") {
 			if (isGitButlerCommittedView()) {

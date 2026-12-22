@@ -31,7 +31,7 @@ export function firstDrawPrompt(
   projectRoot: string,
   o: { drawing?: string; source?: string; name?: string; repo?: string } = {},
 ): string {
-  const name = oneLine(o.name ?? (projectRoot.replace(/\/+$/, '').split('/').pop() || 'the project'));
+  const name = oneLine(o.name ?? (projectRoot.split('/').filter(Boolean).pop() || 'the project'));
   const facts = [
     `# The job: the first drawing of ${name}`,
     '',
@@ -118,7 +118,7 @@ export type ReviewPromptInput = {
 
 /** The prompt that has an agent draw an open pull request's change: the five facts, then REVIEW.md, then the format. */
 export function reviewPrompt(o: ReviewPromptInput): string {
-  const name = oneLine(o.name ?? (o.project.replace(/\/+$/, '').split('/').pop() || 'the project'));
+  const name = oneLine(o.name ?? (o.project.split('/').filter(Boolean).pop() || 'the project'));
   const facts = [
     `# The job: draw pull request ${oneLine(o.pr)} on the system of ${name}`,
     '',

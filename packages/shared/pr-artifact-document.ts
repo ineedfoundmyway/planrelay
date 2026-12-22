@@ -1,3 +1,4 @@
+import { trimEndChars } from "@plannotator/core/trim-chars";
 import type { PRContext, PRMetadata, PRRuntime } from './pr-types';
 import { ghAccountTokenFor } from './pr-github-account';
 
@@ -173,7 +174,7 @@ function isGitHubArtifactHost(url: URL, metadata: Extract<PRMetadata, { platform
 
 function isGitLabArtifactHost(url: URL, metadata: Extract<PRMetadata, { platform: 'gitlab' }>): boolean {
   if (!isSameOrigin(url, providerOrigin(metadata))) return false;
-  const projectPath = `/${metadata.projectPath.replace(/^\/+|\/+$/g, '')}`;
+  const projectPath = `/${trimEndChars(metadata.projectPath.replace(/^\/+/, ''), '/')}`;
   return url.pathname.startsWith('/uploads/')
     || url.pathname.startsWith(`${projectPath}/uploads/`)
     || url.pathname.startsWith(`${projectPath}/-/raw/`)
@@ -181,7 +182,7 @@ function isGitLabArtifactHost(url: URL, metadata: Extract<PRMetadata, { platform
 }
 
 function gitlabProjectPath(metadata: Extract<PRMetadata, { platform: 'gitlab' }>): string {
-  return metadata.projectPath.replace(/^\/+|\/+$/g, '');
+  return trimEndChars(metadata.projectPath.replace(/^\/+/, ''), '/');
 }
 
 /**

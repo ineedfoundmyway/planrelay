@@ -1,5 +1,6 @@
 /** Small display helpers for the Inbox window. Pure. */
 
+import { trimEndChars } from "./trim-chars";
 import { inboxAgentName } from './inbox-types';
 
 /** How the person sees an agent: the name it gave, else its host's name, else "An agent" (core's rule, shared with the server's drafts). */
@@ -152,7 +153,7 @@ export function formatBytes(bytes: number): string {
 /** An absolute path with the home folder written as `~`. */
 export function tildePath(path: string, home: string | null | undefined): string {
   if (!home) return path;
-  const trimmed = home.replace(/[\\/]+$/, '');
+  const trimmed = trimEndChars(home, '/\\');
   if (path === trimmed) return '~';
   if (path.startsWith(`${trimmed}/`) || path.startsWith(`${trimmed}\\`)) return `~${path.slice(trimmed.length)}`;
   return path;

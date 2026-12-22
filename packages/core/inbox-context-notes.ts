@@ -33,15 +33,17 @@ export interface InboxNoteBlock {
 }
 
 /** A `:::note` opening line: the anchor is Show me's `data-code` (`path#L42`, `path#L42-L48`), ` old` after it for removed lines. */
-const NOTE_OPEN = /^:::note[ \t]+(\S.*?)[ \t]*$/;
+const NOTE_OPEN = /^:::note[ \t]+(\S.*)$/;
 
 /** Reads a `:::note` anchor: `src/a.ts#L42-L48 old`. Null when it is none. */
 export function parseInboxNoteAnchor(anchor: string): { file: string; side: InboxNoteSide; lineStart: number; lineEnd: number } | null {
-  const m = /^(.*?)(?:[ \t]+(old|new))?$/.exec(anchor.trim());
-  if (!m || !/#L\d/.test(m[1]!)) return null;
-  const target = parseShapeCodeTarget(m[1]);
+  const text = anchor.trim();
+  const suffix = /[ \t](old|new)$/.exec(text);
+  const location = suffix ? text.slice(0, suffix.index).trimEnd() : text;
+  if (!/#L\d/.test(location) || /[\r\n]/.test(location)) return null;
+  const target = parseShapeCodeTarget(location);
   if (!target) return null;
-  return { file: target.path, side: m[2] === "old" ? "old" : "new", lineStart: target.line, lineEnd: target.lineEnd ?? target.line };
+  return { file: target.path, side: suffix?.[1] === "old" ? "old" : "new", lineStart: target.line, lineEnd: target.lineEnd ?? target.line };
 }
 
 /**
