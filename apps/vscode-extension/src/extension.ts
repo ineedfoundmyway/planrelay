@@ -47,18 +47,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   panelManager.setExtensionPath(context.extensionPath);
 
   const openInPanel = async (url: string) => {
-    log.info(`[open] received url: ${url}`);
+    log.info("[open] opening review panel");
 
     // Each panel gets its own cookie proxy so multiple agents
     // can point to different upstream servers without conflicts.
     const proxy = await createCookieProxy({
       loadCookies: () => {
         const cookies = context.globalState.get<string>(COOKIE_KEY) ?? "";
-        log.info(`[load] ${cookies.length} chars: ${cookies.slice(0, 120)}…`);
+        log.info(`[load] ${cookies.length} chars`);
         return cookies;
       },
       onSaveCookies: (cookies) => {
-        log.info(`[save] ${cookies.length} chars: ${cookies.slice(0, 120)}…`);
+        log.info(`[save] ${cookies.length} chars`);
         context.globalState.update(COOKIE_KEY, cookies);
       },
       onClose: () => {
@@ -66,7 +66,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
     });
 
-    const panel = await panelManager.open(proxy.rewriteUrl(url));
+    let panel: vscode.WebviewPanel;
+    try {
+      panel = await panelManager.open(proxy.rewriteUrl(url));
+    } catch (error) {
+      proxy.server.close();
+      throw error;
+    }
     setActiveProxyPort(proxy.port);
 
     // Auto-close this specific panel when plannotator signals completion

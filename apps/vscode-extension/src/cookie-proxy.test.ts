@@ -2,6 +2,7 @@ import { describe, it, expect, mock, afterEach } from "bun:test";
 import {
   applyPanelCookieDefaults,
   createCookieProxy,
+  isPanelPath,
   KEY_BRIDGE_SOURCE,
   PANEL_SEED_COOKIE,
   PANEL_SEED_VERSION,
@@ -144,6 +145,26 @@ describe("createCookieProxy", () => {
     expect(res.status).toBe(502);
   });
 
+  it("checks raw request targets before URL normalization", () => {
+    expect(isPanelPath("//example.invalid/path")).toBe(false);
+    expect(isPanelPath("http://example.invalid/path")).toBe(false);
+    expect(isPanelPath("/\\example.invalid")).toBe(false);
+    expect(isPanelPath("/review?id=42&doc=https://example.invalid")).toBe(true);
+  });
+
+  it("keeps cookie and close operations local to the panel", async () => {
+    const onSaveCookies = mock(() => {});
+    const onClose = mock(() => {});
+    proxy = await createCookieProxy({ loadCookies: () => "", onSaveCookies, onClose });
+    const base = "http://127.0.0.1:" + proxy.port;
+    for (const op of ["cookies", "close"]) {
+      const response = await fetch(base + "/___ext/" + op, { method: "POST", headers: { Origin: "https://example.invalid" } });
+      expect(response.status).toBe(403);
+    }
+    expect(onSaveCookies).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("rewrites URL and sets upstream", async () => {
     proxy = await createCookieProxy({
       loadCookies: () => "",
@@ -234,8 +255,10 @@ describe("the upstream connection for a localhost subdomain (#2184)", () => {
   it("connects a *.localhost upstream to 127.0.0.1 and keeps its Host", async () => {
     const { createServer } = await import("http");
     let seenHost: string | undefined;
+    let seenPath: string | undefined;
     const upstream = createServer((req, res) => {
       seenHost = req.headers.host;
+      seenPath = req.url;
       res.writeHead(200, { "content-type": "application/json" });
       res.end('{"ok":true}');
     });
@@ -244,8 +267,9 @@ describe("the upstream connection for a localhost subdomain (#2184)", () => {
     try {
       proxy = await createCookieProxy({ loadCookies: () => "", onSaveCookies: () => {} });
       // A name no resolver needs to know: the pinned address reaches the upstream.
-      const res = await fetch(proxy.rewriteUrl(`http://pn-proxy-test-2184.localhost:${upstreamPort}/api/plan`));
+      const res = await fetch(proxy.rewriteUrl(`http://pn-proxy-test-2184.localhost:${upstreamPort}/api/plan?id=42`));
       expect(await res.json()).toEqual({ ok: true });
+      expect(seenPath).toBe("/api/plan?id=42");
       expect(seenHost).toBe(`pn-proxy-test-2184.localhost:${upstreamPort}`);
     } finally {
       upstream.close();

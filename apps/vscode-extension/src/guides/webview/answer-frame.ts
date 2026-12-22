@@ -87,7 +87,7 @@ async function drawMermaid(doc: Document): Promise<void> {
     if (!result.ok) continue;
     const wrap = doc.createElement("div");
     wrap.className = "pn-answer-diagram";
-    wrap.innerHTML = result.svg.outerHTML;
+    wrap.appendChild(doc.importNode(result.svg, true));
     block.replaceWith(wrap);
   }
 }
