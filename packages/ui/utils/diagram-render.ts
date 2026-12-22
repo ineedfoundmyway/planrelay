@@ -136,6 +136,7 @@ export function parseDiagramSvg(svg: string): SVGSVGElement | null {
     HTML_INTEGRATION_POINTS: { foreignobject: true },
     RETURN_DOM_FRAGMENT: true,
   });
+  if (fragment === null) return null;
   const root = fragment.querySelector('svg');
   if (root === null) return null;
   try {
