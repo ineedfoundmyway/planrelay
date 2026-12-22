@@ -1,4 +1,4 @@
-# Desafio de revisão do PlanRelay
+#revisão do PlanRelay
 
 Uma equipe fictícia precisa compartilhar o resumo de uma revisão e decidir quem pode aprová-la. Trabalhe apenas em `policies.mjs`. Os dados são sintéticos e o exercício roda em memória.
 
